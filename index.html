@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a3c">
+  <title>Make Ten! Number Block Quest</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at top, #263967, #101a3c 72%); color: #fff; }
+    .page { width: min(1120px, 100%); margin: 0 auto; padding: 18px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
+    h1 { margin: 0; font-size: clamp(1.35rem, 4vw, 2rem); letter-spacing: .02em; }
+    .subtitle { color: #c5d5ff; font-size: .92rem; margin-top: 3px; }
+    button { border: 0; border-radius: 12px; background: #ffd447; color: #332700; font: inherit; font-weight: 800; padding: 10px 15px; cursor: pointer; box-shadow: 0 4px 0 #c2931b; }
+    button:hover { filter: brightness(1.08); }
+    button:active { transform: translateY(2px); box-shadow: 0 2px 0 #c2931b; }
+    .game-shell { position: relative; overflow: hidden; border: 3px solid #7185c9; border-radius: 18px; background: #79c96a; box-shadow: 0 18px 55px #050a1d99; }
+    canvas { display: block; width: 100%; aspect-ratio: 16 / 9; touch-action: none; }
+    .hud { position: absolute; inset: 12px 12px auto; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; pointer-events: none; }
+    .card { padding: 9px 13px; border: 1px solid #ffffff44; border-radius: 13px; background: #101a3cdd; backdrop-filter: blur(5px); box-shadow: 0 4px 12px #0003; }
+    .counter { font-size: 1.25rem; font-weight: 900; white-space: nowrap; }
+    .counter span { color: #ffd447; }
+    .mission { max-width: 290px; color: #e2e9ff; font-size: .88rem; line-height: 1.35; }
+    .message { position: absolute; left: 50%; top: 50%; width: min(88%, 440px); transform: translate(-50%, -50%); padding: 22px; text-align: center; border: 2px solid #fff8; border-radius: 20px; background: #111a3eef; box-shadow: 0 10px 40px #0008; }
+    .message h2 { margin: 0 0 8px; font-size: 1.8rem; }
+    .message p { margin: 0 0 14px; color: #d7e2ff; }
+    .hidden { display: none; }
+    .below { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 12px 3px 0; color: #d1dcff; font-size: .9rem; }
+    .keys { white-space: nowrap; }
+    kbd { display: inline-block; min-width: 25px; padding: 2px 6px; border-radius: 6px; background: #ffffff19; border: 1px solid #ffffff45; text-align: center; color: white; font: inherit; font-weight: 700; }
+    .touch { display: none; position: absolute; left: 12px; bottom: 12px; width: 120px; height: 100px; pointer-events: none; }
+    .touch button { position: absolute; width: 38px; height: 38px; padding: 0; border-radius: 10px; opacity: .88; pointer-events: auto; }
+    .touch .up { left: 41px; top: 0; }.touch .left { left: 0; top: 40px; }.touch .down { left: 41px; top: 40px; }.touch .right { left: 82px; top: 40px; }
+    @media (max-width: 650px) {
+      .page { padding: 10px; } header { align-items: flex-start; } .subtitle { font-size: .8rem; }
+      .game-shell { border-radius: 12px; } .hud { inset: 7px 7px auto; } .card { padding: 6px 9px; border-radius: 9px; }
+      .counter { font-size: 1rem; } .mission { font-size: .72rem; max-width: 180px; }
+      .touch { display: block; } .below { font-size: .78rem; align-items: flex-start; } .keys { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div><h1>🧱 Make Ten! <span style="color:#ffd447">Number Block Quest</span></h1><div class="subtitle">Explore the blocky world, find the hidden 1, and make exactly 10!</div></div>
+      <button id="restartTop" type="button">↻ Restart</button>
+    </header>
+    <section class="game-shell" aria-label="Number Block Quest game">
+      <canvas id="game" aria-label="Use the arrow keys or WASD to explore and collect number blocks"></canvas>
+      <div class="hud">
+        <div class="card counter">Your total: <span id="total">0</span> / 10</div>
+        <div class="card mission" id="mission">Find the glowing blocks. The little 1 is hiding somewhere in the garden!</div>
+      </div>
+      <div class="touch" aria-label="Touch movement controls">
+        <button class="up" data-dir="up" aria-label="Move up">▲</button><button class="left" data-dir="left" aria-label="Move left">◀</button>
+        <button class="down" data-dir="down" aria-label="Move down">▼</button><button class="right" data-dir="right" aria-label="Move right">▶</button>
+      </div>
+      <div class="message hidden" id="message"><h2 id="messageTitle">You made 10!</h2><p id="messageText">Amazing exploring! You found the hidden 1 and made ten.</p><button id="playAgain" type="button">Play again</button></div>
+    </section>
+    <div class="below"><div>Collect <strong>2 + 3 + 4</strong>, then find the hidden <strong>1</strong> to win.</div><div class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> to move</div></div>
+  </main>
+<script>
+(() => {
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const totalEl = document.getElementById('total');
+  const missionEl = document.getElementById('mission');
+  const message = document.getElementById('message');
+  const keys = new Set();
+  const world = { w: 1800, h: 1200 };
+  const player = { x: 150, y: 170, r: 18, speed: 245 };
+  const blocks = [
+    { n: 2, x: 405, y: 245, color: '#ff596b', collected: false },
+    { n: 3, x: 855, y: 195, color: '#39a8ff', collected: false },
+    { n: 4, x: 1260, y: 480, color: '#a66bff', collected: false },
+    { n: 1, x: 1515, y: 935, color: '#ffe14d', collected: false, hidden: true }
+  ];
+  // Hedges and chunky scenery make a little maze to explore. The gaps are the paths through it.
+  const walls = [
+    [290, 360, 390, 35], [610, 245, 35, 285], [760, 345, 330, 35], [1030, 115, 35, 265],
+    [1190, 605, 410, 38], [1190, 605, 38, 250], [1562, 605, 38, 130], [1325, 815, 275, 38],
+    [1460, 815, 38, 250], [1170, 1020, 328, 38], [390, 760, 38, 260], [500, 930, 360, 38],
+    [870, 820, 38, 235], [260, 565, 255, 35]
+  ];
+  const trees = [ [210,430],[530,170],[720,670],[1080,520],[970,990],[1650,360],[250,1060],[1120,180],[1650,1090],[690,1080] ];
+  const decorations = Array.from({length: 55}, (_, i) => ({
+    x: 70 + (i * 197) % 1660, y: 80 + (i * 283) % 1040, s: 3 + (i * 7) % 7,
+    color: ['#d9f99d','#fff3a6','#b8f1ff'][i % 3]
+  }));
+  let collected = 0, lastTime = 0, elapsed = 0, won = false;
+  let viewW = 960, viewH = 540, scale = 1;
+
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.round(rect.width * dpr));
+    canvas.height = Math.max(1, Math.round(rect.height * dpr));
+    viewW = rect.width; viewH = rect.height;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    scale = viewW / 960;
+  }
+  window.addEventListener('resize', resize); resize();
+
+  function blocked(x, y) {
+    if (x < player.r || y < player.r || x > world.w - player.r || y > world.h - player.r) return true;
+    for (const [wx, wy, ww, wh] of walls) {
+      const cx = Math.max(wx, Math.min(x, wx + ww));
+      const cy = Math.max(wy, Math.min(y, wy + wh));
+      if ((x-cx)**2 + (y-cy)**2 < player.r**2) return true;
+    }
+    for (const [tx, ty] of trees) if ((x-tx)**2 + (y-ty)**2 < 33**2) return true;
+    return false;
+  }
+  function update(dt) {
+    if (won) return;
+    let dx = 0, dy = 0;
+    if (keys.has('arrowleft') || keys.has('a')) dx--;
+    if (keys.has('arrowright') || keys.has('d')) dx++;
+    if (keys.has('arrowup') || keys.has('w')) dy--;
+    if (keys.has('arrowdown') || keys.has('s')) dy++;
+    if (dx || dy) { const len = Math.hypot(dx,dy); dx /= len; dy /= len; }
+    const step = player.speed * dt;
+    if (!blocked(player.x + dx*step, player.y)) player.x += dx*step;
+    if (!blocked(player.x, player.y + dy*step)) player.y += dy*step;
+    for (const b of blocks) {
+      if (!b.collected && Math.hypot(player.x-b.x, player.y-b.y) < 38) {
+        b.collected = true; collected += b.n; totalEl.textContent = collected;
+        if (b.n === 1) missionEl.textContent = 'You found the hidden 1! Now you have exactly 10!';
+        else missionEl.textContent = `Great find! You have ${collected}. Keep exploring for the other blocks and the hidden 1.`;
+        if (collected === 10 && blocks.every(item => item.collected)) {
+          won = true; document.getElementById('messageTitle').textContent = 'You made 10! 🎉';
+          document.getElementById('messageText').textContent = 'You found every block, including the hidden 1. Brilliant exploring!';
+          message.classList.remove('hidden');
+        }
+      }
+    }
+  }
+  function roundedRect(x,y,w,h,r,color) {
+    ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(x,y,w,h,r); ctx.fill();
+  }
+  function drawBlock(b, camX, camY, t) {
+    const x = b.x-camX, y = b.y-camY;
+    if (x < -60 || y < -70 || x > viewW+60 || y > viewH+60) return;
+    const bob = Math.sin(t*3 + b.x)*5;
+    ctx.save(); ctx.translate(x, y + bob);
+    ctx.globalAlpha = b.hidden ? .93 : 1;
+    ctx.shadowColor = b.color; ctx.shadowBlur = b.hidden ? 26 : 18;
+    ctx.fillStyle = '#0003'; ctx.beginPath(); ctx.ellipse(0,25,26,9,0,0,Math.PI*2); ctx.fill();
+    // Simple stacked cubes give the pickups a playful, block-built look.
+    const size = b.n === 4 ? 29 : 31;
+    for (let i=0; i<b.n; i++) {
+      const yy = 12 - i*(size*.56);
+      ctx.fillStyle = b.color; ctx.fillRect(-size/2, yy-size, size, size);
+      ctx.fillStyle = '#ffffff44'; ctx.beginPath(); ctx.moveTo(-size/2,yy-size); ctx.lineTo(-size/2+8,yy-size-5); ctx.lineTo(size/2+8,yy-size-5); ctx.lineTo(size/2,yy-size); ctx.fill();
+      ctx.fillStyle = '#0000001c'; ctx.fillRect(size/2-5,yy-size,5,size);
+      ctx.strokeStyle = '#ffffffaa'; ctx.lineWidth = 2; ctx.strokeRect(-size/2,yy-size,size,size);
+    }
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#fff'; ctx.font = '900 21px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.strokeStyle = '#293055'; ctx.lineWidth = 4; ctx.strokeText(String(b.n),0,-5); ctx.fillText(String(b.n),0,-5);
+    if (b.hidden && Math.hypot(player.x-b.x, player.y-b.y) > 160) {
+      ctx.font = 'bold 12px system-ui'; ctx.fillStyle = '#fff9b8'; ctx.fillText('???',0,-55);
+    }
+    ctx.restore();
+  }
+  function draw(t) {
+    const camX = Math.max(0, Math.min(world.w-viewW/scale, player.x-viewW/(2*scale)));
+    const camY = Math.max(0, Math.min(world.h-viewH/scale, player.y-viewH/(2*scale)));
+    ctx.save(); ctx.scale(scale,scale);
+    ctx.fillStyle = '#83cf70'; ctx.fillRect(0,0,viewW/scale,viewH/scale);
+    // Gentle grass pattern.
+    for (const d of decorations) {
+      const x=d.x-camX, y=d.y-camY;
+      if(x>-10&&y>-10&&x<viewW/scale+10&&y<viewH/scale+10){ctx.fillStyle=d.color;ctx.globalAlpha=.42;ctx.beginPath();ctx.arc(x,y,d.s,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
+    }
+    // Winding, light-colored paths through the garden.
+    ctx.fillStyle='#d9c58f';
+    ctx.fillRect(0,300-camY,world.w,92); ctx.fillRect(500-camX,0,92,world.h);
+    ctx.fillRect(790-camX,170-camY,92,650); ctx.fillRect(790-camX,740-camY,650,92);
+    ctx.fillRect(1120-camX,420-camY,92,480); ctx.fillRect(1120-camX,420-camY,520,92);
+    ctx.fillStyle='#ead9ad'; ctx.globalAlpha=.55;
+    ctx.fillRect(0,300-camY,world.w,8); ctx.fillRect(500-camX,0,8,world.h); ctx.globalAlpha=1;
+    // Decorative pond.
+    ctx.fillStyle='#4db9df'; ctx.beginPath(); ctx.ellipse(1010-camX,660-camY,125,70,-.2,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='#e2f9ff';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(1010-camX,660-camY,125,70,-.2,0,Math.PI*2);ctx.stroke();
+    // Hedges.
+    for(const [x,y,w,h] of walls){
+      const sx=x-camX, sy=y-camY;
+      if(sx>-w-20&&sy>-h-20&&sx<viewW/scale+20&&sy<viewH/scale+20){
+        roundedRect(sx+4,sy+7,w,h,10,'#0002'); roundedRect(sx,sy,w,h,9,'#267e48');
+        ctx.fillStyle='#43aa5c';ctx.globalAlpha=.8;
+        for(let px=10;px<w-5;px+=24) for(let py=7;py<h-4;py+=22){ctx.beginPath();ctx.arc(sx+px,sy+py,5,0,Math.PI*2);ctx.fill();}
+        ctx.globalAlpha=1;
+      }
+    }
+    // Trees and little blocky trunks.
+    for(const [x,y] of trees){const sx=x-camX,sy=y-camY;if(sx>-50&&sy>-60&&sx<viewW/scale+50&&sy<viewH/scale+50){
+      ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(sx,sy+17,28,12,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#80502f';ctx.fillRect(sx-8,sy-12,16,34);ctx.fillStyle='#25864d';ctx.beginPath();ctx.arc(sx,sy-23,27,0,Math.PI*2);ctx.fill();ctx.fillStyle='#43ad5b';ctx.beginPath();ctx.arc(sx-8,sy-31,16,0,Math.PI*2);ctx.fill();
+    }}
+    // Blocks sort by depth for a little depth effect.
+    for(const b of blocks) if(!b.collected) drawBlock(b,camX,camY,t);
+    // Player shadow and blocky explorer avatar.
+    const px=player.x-camX, py=player.y-camY;
+    ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(px,py+18,18,8,0,0,Math.PI*2);ctx.fill();
+    roundedRect(px-13,py-5,26,26,5,'#ffb438'); roundedRect(px-12,py-31,24,24,6,'#ffd7a1');
+    ctx.fillStyle='#283458';ctx.fillRect(px-7,py-22,4,4);ctx.fillRect(px+4,py-22,4,4);
+    ctx.fillStyle='#ff6b5b';ctx.fillRect(px-13,py-6,26,5);
+    // Tiny objective sign.
+    ctx.fillStyle='#61452d';ctx.fillRect(73-camX,145-camY,8,45);roundedRect(35-camX,116-camY,86,33,7,'#fff3c2');
+    ctx.fillStyle='#38522f';ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('FIND 10!',78-camX,133-camY);
+    ctx.restore();
+  }
+  function frame(now) { const dt=Math.min(.04,(now-lastTime)/1000||0); lastTime=now; elapsed+=dt; update(dt); draw(elapsed); requestAnimationFrame(frame); }
+  requestAnimationFrame(frame);
+  window.addEventListener('keydown', e => {const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();keys.add(k);});
+  window.addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
+  window.addEventListener('blur', () => keys.clear());
+  document.querySelectorAll('.touch button').forEach(button => {
+    const dir=button.dataset.dir, map={up:'w',down:'s',left:'a',right:'d'};
+    const down=e=>{e.preventDefault();keys.add(map[dir]);};
+    const up=e=>{e.preventDefault();keys.delete(map[dir]);};
+    button.addEventListener('pointerdown',down); button.addEventListener('pointerup',up); button.addEventListener('pointercancel',up); button.addEventListener('pointerleave',up);
+  });
+  function restart(){player.x=150;player.y=170;blocks.forEach(b=>b.collected=false);collected=0;won=false;totalEl.textContent='0';missionEl.textContent='Find the glowing blocks. The little 1 is hiding somewhere in the garden!';message.classList.add('hidden');keys.clear();}
+  document.getElementById('restartTop').addEventListener('click',restart);
+  document.getElementById('playAgain').addEventListener('click',restart);
+})();
+</script>
+</body>
+</html>
