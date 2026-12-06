@@ -102,7 +102,7 @@
                     </div>
                     <div class="text-xl sm:text-3xl font-bold text-slate-800 leading-tight">
                         <span id="hud-count" class="text-red-500">1</span>
-                        <span class="text-slate-400 text-base sm:text-2xl">/ 100</span>
+                        <span class="text-slate-400 text-base sm:text-2xl">/ 1,999</span>
                     </div>
                     <div class="text-[11px] sm:text-xs font-bold text-slate-600 mt-0.5">
                         Ones Found: <span id="hud-ones-found" class="text-red-500">0</span> / 1,999
@@ -113,7 +113,7 @@
             <!-- Equation & Proximity Pulse Pill -->
             <div class="flex flex-wrap gap-1.5">
                 <div id="equation-pill" class="bg-amber-300/95 border-2 border-amber-500 text-amber-950 font-bold text-xs sm:text-sm px-3.5 py-1 rounded-2xl shadow-md">
-                    1 = One! Find 99 of the 1,999 hiding Ones to make 100!
+                    1 = One! Find all 1,999 hiding Ones across the 3456×3458 world to celebrate!
                 </div>
                 <div id="pulse-pill" class="hidden bg-indigo-600/95 border-2 border-indigo-300 text-white font-bold text-xs sm:text-sm px-3.5 py-1 rounded-2xl shadow-md">
                     📡 Listening...
@@ -210,7 +210,7 @@
                 Numberblocks 3D:<br><span class="text-red-500">1,999 Ones Hide & Seek!</span>
             </h1>
             <p class="text-slate-600 text-sm sm:text-base mb-4 leading-relaxed">
-                <strong>1,999 sneaky <span class="text-red-500">Numberblock Ones</span></strong> are hiding across <strong>6 huge lands</strong>! Collect <strong>99 Ones</strong> to build <strong>Numberblock 100</strong>, or hunt down all <strong>1,999</strong> across the 1000×1000 world!
+                <strong>1,999 ultra-sneaky <span class="text-red-500">Numberblock Ones</span></strong> are buried deep across <strong>6 huge lands</strong> in a <strong>3456×3458</strong> world! Hunt down all <strong>1,999 Ones</strong> to trigger the grand celebration!
             </p>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-bold text-slate-700 bg-slate-100 p-3 rounded-2xl mb-5 text-left">
                 <div>🌻 Sunny Meadow</div>
@@ -226,21 +226,21 @@
         </div>
     </div>
 
-    <!-- Victory 100 Celebration Overlay -->
+    <!-- Victory 1,999 Celebration Overlay -->
     <div id="victory-modal" class="hidden fixed inset-0 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4 z-50 pointer-events-auto">
         <div class="bg-white/95 rounded-[2rem] max-w-md w-full p-6 sm:p-8 border-8 border-red-500 shadow-2xl text-center animate-pop">
             <div class="inline-block px-4 py-1 rounded-full bg-red-100 text-red-600 font-bold text-sm uppercase tracking-wider mb-2">
-                10 Tens = 100!
+                All 1,999 Ones Found!
             </div>
             <h2 class="text-4xl sm:text-5xl font-bold text-red-500 mb-2">
-                I AM 100!
+                1,999 ONES FOUND!
             </h2>
             <p class="text-slate-700 text-base sm:text-lg mb-5">
-                Legendary explorer! You found 99 hiding Ones and built the giant <strong>10 × 10</strong> square! Keep exploring if you want to find all <strong>1,999 Ones</strong>!
+                UNBELIEVABLE! You tracked down every single one of the <strong>1,999 hiding Numberblock Ones</strong> across the entire <strong>3456×3458</strong> world!
             </p>
             <div class="flex flex-col sm:flex-row gap-3">
                 <button id="btn-keep-exploring" class="numberblock-btn flex-1 py-3.5 px-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold text-lg border-b-4 border-amber-600 cursor-pointer">
-                    Dance as 100! 💃
+                    Celebrate More! 🎉
                 </button>
                 <button id="btn-play-again" class="numberblock-btn flex-1 py-3.5 px-4 rounded-2xl bg-red-500 hover:bg-red-400 text-white font-bold text-lg border-b-4 border-red-700 cursor-pointer">
                     Play Again 🔄
@@ -763,12 +763,12 @@
         dirLight.shadow.camera.left = -d;
         dirLight.shadow.camera.right = d;
         dirLight.shadow.camera.top = d;
-        dirLight.shadow.camera.bottom = -d;
-        dirLight.shadow.bias = -0.0005;
-        scene.add(dirLight);
-
-        // --- 4. GIGANTIC 1000x1000 MULTI-ZONE 3D WORLD & SOLID PLATFORMING GEOMETRY ---
-        const WORLD_HALF = 500; // 1000 x 1000 unit mega Numberland world!
+        // --- 4. GIGANTIC 3456x3458 MULTI-ZONE 3D WORLD & SOLID PLATFORMING GEOMETRY ---
+        const WORLD_WIDTH = 3456;
+        const WORLD_DEPTH = 3458;
+        const WORLD_HALF_X = WORLD_WIDTH / 2; // 1728
+        const WORLD_HALF_Z = WORLD_DEPTH / 2; // 1729
+        const WORLD_HALF = Math.max(WORLD_HALF_X, WORLD_HALF_Z);
 
         // Solid Axis-Aligned Bounding Boxes (AABBs) for platforming, walls, bridges, stairs, roofs
         // Each box: { minX, maxX, minY, maxY, minZ, maxZ }
@@ -787,11 +787,11 @@
         ];
 
         function getZoneAt(x, z) {
-            if (x > 65 && z < -45) return ZONES[2];      // Northeast: Emerald Hedge Maze
-            if (x < -65 && z < -45) return ZONES[1];     // Northwest: Whispering Forest
-            if (x > 65 && z > 45) return ZONES[3];       // Southeast: Block Fortress
-            if (x < -65 && z > 45) return ZONES[4];      // Southwest: Crystal Pond & Falls
-            if (z < -95 && Math.abs(x) <= 75) return ZONES[5]; // Far North: Rainbow Canyon
+            if (x > 220 && z < -150) return ZONES[2];      // Northeast: Emerald Hedge Maze
+            if (x < -220 && z < -150) return ZONES[1];     // Northwest: Whispering Forest
+            if (x > 220 && z > 150) return ZONES[3];       // Southeast: Block Fortress
+            if (x < -220 && z > 150) return ZONES[4];      // Southwest: Crystal Pond & Falls
+            if (z < -320 && Math.abs(x) <= 260) return ZONES[5]; // Far North: Rainbow Canyon
             return ZONES[0];                             // Central & South: Sunny Meadow
         }
 
@@ -948,25 +948,25 @@
         }
 
         function buildMegaNumberland() {
-            // 1. Gigantic 1000x1000 Grass World Floor
+            // 1. Gigantic 3456x3458 Grass World Floor
             const floor = new THREE.Mesh(
-                new THREE.BoxGeometry(WORLD_HALF * 2 + 80, 4, WORLD_HALF * 2 + 80),
+                new THREE.BoxGeometry(WORLD_WIDTH + 120, 4, WORLD_DEPTH + 120),
                 new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.88 })
             );
             floor.position.y = -2;
             floor.receiveShadow = true;
             scene.add(floor);
 
-            // Outer Perimeter Cliff Walls around the 1000x1000 border (-500 to +500)
+            // Outer Perimeter Cliff Walls around the 3456x3458 border
             const wallCol = 0x334155;
-            addSolidBox(0, 14, -WORLD_HALF - 4, WORLD_HALF * 2 + 16, 28, 8, wallCol);
-            addSolidBox(0, 14, WORLD_HALF + 4, WORLD_HALF * 2 + 16, 28, 8, wallCol);
-            addSolidBox(-WORLD_HALF - 4, 14, 0, 8, 28, WORLD_HALF * 2 + 16, wallCol);
-            addSolidBox(WORLD_HALF + 4, 14, 0, 8, 28, WORLD_HALF * 2 + 16, wallCol);
+            addSolidBox(0, 14, -WORLD_HALF_Z - 4, WORLD_WIDTH + 16, 28, 8, wallCol);
+            addSolidBox(0, 14, WORLD_HALF_Z + 4, WORLD_WIDTH + 16, 28, 8, wallCol);
+            addSolidBox(-WORLD_HALF_X - 4, 14, 0, 8, 28, WORLD_DEPTH + 16, wallCol);
+            addSolidBox(WORLD_HALF_X + 4, 14, 0, 8, 28, WORLD_DEPTH + 16, wallCol);
 
-            // Directional Compass Roads stretching across the 1000x1000 world
+            // Directional Compass Roads stretching across the 3456x3458 world
             const roadColors = [0xfef08a, 0xfde047];
-            for (let i = -42; i <= 42; i++) {
+            for (let i = -150; i <= 150; i++) {
                 if (Math.abs(i) < 2) continue;
                 // North-South path
                 addSolidBox(0, 0.03, i * 11, 7.5, 0.06, 10.5, roadColors[Math.abs(i) % 2], { solid: false });
@@ -1282,22 +1282,22 @@
             addSolidBox(0, 2.0, -472, 12, 4, 8, 0xffd500);
             registerHidingSpot(0, 4, -472, 'Under Grand Rainbow Arch');
 
-            // Fluffy Clouds drifting high above the 1000x1000 world
-            for (let i = 0; i < 55; i++) {
+            // Fluffy Clouds drifting high above the 3456x3458 world
+            for (let i = 0; i < 140; i++) {
                 const cloud = new THREE.Group();
                 const cMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 });
                 for (let p = 0; p < 4; p++) {
-                    const puff = new THREE.Mesh(new THREE.SphereGeometry(4.5 - p * 0.45, 12, 10), cMat);
-                    puff.position.set((p - 1.5) * 3.5, (p % 2) * 0.9, 0);
+                    const puff = new THREE.Mesh(new THREE.SphereGeometry(5.5 - p * 0.45, 12, 10), cMat);
+                    puff.position.set((p - 1.5) * 4.0, (p % 2) * 1.1, 0);
                     cloud.add(puff);
                 }
                 cloud.position.set(
-                    (Math.random() - 0.5) * 980,
-                    42 + (i % 6) * 6,
-                    (Math.random() - 0.5) * 980
+                    (Math.random() - 0.5) * (WORLD_WIDTH - 40),
+                    46 + (i % 7) * 7,
+                    (Math.random() - 0.5) * (WORLD_DEPTH - 40)
                 );
                 scene.add(cloud);
-                clouds.push({ mesh: cloud, speed: 1.0 + (i % 4) * 0.45 });
+                clouds.push({ mesh: cloud, speed: 1.5 + (i % 5) * 0.5 });
             }
         }
 
@@ -2098,12 +2098,12 @@
                     while (diff < -Math.PI) diff += Math.PI * 2;
                     this.rotationY += diff * Math.min(1, 14 * dt);
 
-                    const nextX = Math.max(-WORLD_HALF + 3, Math.min(WORLD_HALF - 3, this.pos.x + moveDir.x * speed * dt));
+                    const nextX = Math.max(-WORLD_HALF_X + 3, Math.min(WORLD_HALF_X - 3, this.pos.x + moveDir.x * speed * dt));
                     if (!this.checkCollisionAt(nextX, this.pos.y, this.pos.z)) {
                         this.pos.x = nextX;
                     }
 
-                    const nextZ = Math.max(-WORLD_HALF + 3, Math.min(WORLD_HALF - 3, this.pos.z + moveDir.z * speed * dt));
+                    const nextZ = Math.max(-WORLD_HALF_Z + 3, Math.min(WORLD_HALF_Z - 3, this.pos.z + moveDir.z * speed * dt));
                     if (!this.checkCollisionAt(this.pos.x, this.pos.y, nextZ)) {
                         this.pos.z = nextZ;
                     }
@@ -2186,13 +2186,13 @@
         const TOTAL_HIDING_ONES = 1999;
         const hidingOnes = [];
         const spatialBuckets = new Map();
-        const SPATIAL_CELL_SIZE = 25;
+        const SPATIAL_CELL_SIZE = 32;
         const oneNumberlingTex = createNumberlingTexture(1);
         let pulseSparkleTimer = 0;
         let pulseCooldown = 0;
         let giggleSoundCooldown = 0;
         let totalOnesCollected = 0;
-        let hasCelebrated100 = false;
+        let hasCelebrated1999 = false;
 
         // Shared GPU InstancedMeshes for all 1,999 Numberblock Ones (60 FPS!)
         let instBodyMesh = null;
@@ -2420,34 +2420,34 @@
                 });
             });
 
-            // 2. Build 850 dense cover props (thick bushes, hollow rocks, crates) across the 1000x1000 world
+            // 2. Build 2,400 dense cover props (thick bushes, boulders, crates) across the 3456x3458 world
             const coverSpots = [];
-            for (let d = 0; d < 850; d++) {
-                const rx = (nextRand() - 0.5) * 965;
-                const rz = (nextRand() - 0.5) * 965;
-                if (Math.hypot(rx, rz - 8) < 28) continue;
-                if (isPointInsideCollider(rx, 0, rz, 3.0)) continue;
+            for (let d = 0; d < 2400; d++) {
+                const rx = (nextRand() - 0.5) * (WORLD_WIDTH - 45);
+                const rz = (nextRand() - 0.5) * (WORLD_DEPTH - 45);
+                if (Math.hypot(rx, rz - 8) < 40) continue;
+                if (isPointInsideCollider(rx, 0, rz, 3.2)) continue;
 
                 const propType = d % 3;
                 if (propType === 0) {
-                    addBoulder(rx, rz, 3.8, 3.1, 3.8);
-                    const offsets = [[-2.15, -0.3], [2.15, 0.3], [0, -2.15]];
+                    addBoulder(rx, rz, 4.2, 3.4, 4.2);
+                    const offsets = [[-2.3, -0.35], [2.3, 0.35], [0, -2.3]];
                     offsets.forEach(([ox, oz]) => {
                         if (!isPointInsideCollider(rx + ox, 0, rz + oz, 0.65)) {
                             coverSpots.push({ x: rx + ox, y: 0, z: rz + oz, zone: getZoneAt(rx, rz), hintTag: 'Tucked Behind Boulder' });
                         }
                     });
                 } else if (propType === 1) {
-                    addBush(rx, rz, 1.55);
-                    const offsets = [[-0.85, -0.75], [0.85, -0.8], [0, -1.05]];
+                    addBush(rx, rz, 1.75);
+                    const offsets = [[-0.95, -0.85], [0.95, -0.85], [0, -1.15]];
                     offsets.forEach(([ox, oz]) => {
                         if (!isPointInsideCollider(rx + ox, 0, rz + oz, 0.65)) {
                             coverSpots.push({ x: rx + ox, y: 0, z: rz + oz, zone: getZoneAt(rx, rz), hintTag: 'Deep Inside Bush' });
                         }
                     });
                 } else {
-                    addSolidBox(rx, 1.45, rz, 3.5, 2.9, 3.5, 0xd97706, { borderColor: 0x78350f });
-                    const offsets = [[-2.05, -0.4], [2.05, 0.4], [0.2, -2.05]];
+                    addSolidBox(rx, 1.55, rz, 3.8, 3.1, 3.8, 0xd97706, { borderColor: 0x78350f });
+                    const offsets = [[-2.15, -0.4], [2.15, 0.4], [0.2, -2.15]];
                     offsets.forEach(([ox, oz]) => {
                         if (!isPointInsideCollider(rx + ox, 0, rz + oz, 0.65)) {
                             coverSpots.push({ x: rx + ox, y: 0, z: rz + oz, zone: getZoneAt(rx, rz), hintTag: 'Hidden Behind Crate' });
@@ -2458,16 +2458,16 @@
 
             // 3. Fill remaining spots strictly behind cover or on high rooftops/mesas
             let safety = 0;
-            while (spots.length + coverSpots.length < TOTAL_HIDING_ONES && safety < 50000) {
+            while (spots.length + coverSpots.length < TOTAL_HIDING_ONES && safety < 90000) {
                 safety++;
-                if (coverSpots.length > 0 && nextRand() < 0.88) {
+                if (coverSpots.length > 0 && nextRand() < 0.92) {
                     spots.push(coverSpots.pop());
                     continue;
                 }
 
-                const x = (nextRand() - 0.5) * 975;
-                const z = (nextRand() - 0.5) * 975;
-                if (Math.hypot(x, z - 8) < 30) continue;
+                const x = (nextRand() - 0.5) * (WORLD_WIDTH - 36);
+                const z = (nextRand() - 0.5) * (WORLD_DEPTH - 36);
+                if (Math.hypot(x, z - 8) < 42) continue;
 
                 let y = 0;
                 let validHardSpot = false;
@@ -2628,7 +2628,8 @@
         });
 
         function updateHUD(count) {
-            hudCountEl.textContent = count;
+            const displayOnes = totalOnesCollected + 1;
+            hudCountEl.textContent = displayOnes.toLocaleString();
             hudBadgeEl.textContent = count;
             if (hudOnesFoundEl) {
                 hudOnesFoundEl.textContent = totalOnesCollected.toLocaleString();
@@ -2655,23 +2656,12 @@
                 }
             }
 
-            if (count === 1) {
-                equationPillEl.textContent = '1 = One! Find 99 of the 1,999 hiding Ones to make 100!';
-            } else if (count < 10) {
-                const names = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
-                equationPillEl.textContent = `${count - 1} + 1 = ${count} (${names[count]}! • ${100 - count} more for 100)`;
-            } else if (count === 10) {
-                equationPillEl.textContent = '9 + 1 = 10! Ten Again! 🎉 (90 more for 100)';
-            } else if (count < 100) {
-                const tens = Math.floor(count / 10) * 10;
-                const ones = count % 10;
-                if (ones === 0) {
-                    equationPillEl.textContent = `${count - 1} + 1 = ${count}! Another Ten! 🌟 (${100 - count} more for 100)`;
-                } else {
-                    equationPillEl.textContent = `${tens} + ${ones} = ${count}! (${100 - count} more for 100)`;
-                }
+            if (totalOnesCollected === 0) {
+                equationPillEl.textContent = '1 = One! Find all 1,999 hiding Ones across the 3456×3458 world to celebrate!';
+            } else if (totalOnesCollected < TOTAL_HIDING_ONES) {
+                equationPillEl.textContent = `${displayOnes.toLocaleString()} Ones with You! (${(TOTAL_HIDING_ONES - totalOnesCollected).toLocaleString()} hiding Ones left!)`;
             } else {
-                equationPillEl.textContent = `I AM 100! 🏆 (${totalOnesCollected.toLocaleString()} / 1,999 Ones Found!)`;
+                equationPillEl.textContent = `ALL 1,999 HIDING ONES FOUND! 🏆 (2,000 Total!)`;
             }
         }
 
@@ -2796,7 +2786,7 @@
         btnSprint.addEventListener('pointerup', () => { touchSprint = false; });
         btnSprint.addEventListener('pointerleave', () => { touchSprint = false; });
 
-        // Balanced Hot/Cold Giggle Pulse Radar
+        // Balanced Hot/Cold Giggle Pulse Radar (extra-stealthy for 1,999 hunt)
         const btnHint = document.getElementById('btn-hint');
         const radarBtnLabel = document.getElementById('radar-btn-label');
 
@@ -2807,7 +2797,7 @@
             let nearestOne = null;
             for (let h of hidingOnes) {
                 if (!h.collected) {
-                    const d = Math.hypot(h.baseX - player.pos.x, h.baseZ - player.pos.z) + Math.abs(h.baseY - player.pos.y) * 1.6;
+                    const d = Math.hypot(h.baseX - player.pos.x, h.baseZ - player.pos.z) + Math.abs(h.baseY - player.pos.y) * 2.0;
                     if (d < nearestDist) {
                         nearestDist = d;
                         nearestOne = h;
@@ -2817,28 +2807,28 @@
 
             if (!nearestOne) return;
 
-            pulseCooldown = 18.0;
-            pulseSparkleTimer = 1.4;
+            pulseCooldown = 28.0;
+            pulseSparkleTimer = 1.0;
 
             let heatLevel = 0;
             let msg = '';
             let pillColor = 'bg-sky-600/95 border-sky-300';
 
-            if (nearestDist < 6) {
+            if (nearestDist < 4) {
                 heatLevel = 3;
-                msg = `🔥 SCORCHING HOT! Someone is hiding right inside nearby cover!`;
+                msg = `🔥 SCORCHING HOT! Someone is right inside nearby cover!`;
                 pillColor = 'bg-red-600/95 border-yellow-300';
-            } else if (nearestDist < 16) {
+            } else if (nearestDist < 12) {
                 heatLevel = 2;
-                msg = `♨️ WARM! Faint whisper within ${Math.round(nearestDist)}m...`;
+                msg = `♨️ WARM! Barely a whisper nearby...`;
                 pillColor = 'bg-orange-500/95 border-amber-200';
-            } else if (nearestDist < 40) {
+            } else if (nearestDist < 32) {
                 heatLevel = 1;
-                msg = `🌤️ COOL! Very quiet nearby (~${Math.round(nearestDist)}m away)`;
+                msg = `🌤️ COOL! Very quiet out here...`;
                 pillColor = 'bg-amber-500/95 border-amber-200';
             } else {
                 heatLevel = 0;
-                msg = `❄️ FREEZING! No Ones anywhere near this spot...`;
+                msg = `❄️ FREEZING! Vast empty space around you...`;
                 pillColor = 'bg-sky-700/95 border-sky-300';
             }
 
@@ -2859,7 +2849,7 @@
             victoryModalEl.classList.add('hidden');
             pulsePillEl.classList.add('hidden');
             totalOnesCollected = 0;
-            hasCelebrated100 = false;
+            hasCelebrated1999 = false;
             player.pos.set(0, 0, 8);
             player.vel.set(0, 0, 0);
             player.rotationY = 0;
@@ -2944,7 +2934,7 @@
                 giggleSoundCooldown = Math.max(0, giggleSoundCooldown - dt);
             }
             // Spatial Hash Query around player (extreme stealth hide & seek radius!)
-            const collectRadius = Math.max(0.95, Math.min(1.55, player.visualWidth * 0.24 + 0.55));
+            const collectRadius = Math.max(0.75, Math.min(1.25, player.visualWidth * 0.2 + 0.45));
             const pCellX = Math.floor(player.pos.x / SPATIAL_CELL_SIZE);
             const pCellZ = Math.floor(player.pos.z / SPATIAL_CELL_SIZE);
             const searchRangeCells = 2;
@@ -2965,28 +2955,28 @@
                         const horizDist = Math.hypot(dx, dz);
                         const fullDist = Math.hypot(horizDist, dy);
 
-                        // Ones stay completely frozen, silent, and hide their Numberling until you practically touch them!
-                        const isSpotted = fullDist < 2.8;
-                        const showNumberling = fullDist < 2.1;
-                        const showSparkle = pulseSparkleTimer > 0 && fullDist < 10;
+                        // Ones stay completely frozen, silent, and hide their Numberling until you practically bump into them!
+                        const isSpotted = fullDist < 1.85;
+                        const showNumberling = fullDist < 1.35;
+                        const showSparkle = pulseSparkleTimer > 0 && fullDist < 6;
 
                         if (isSpotted || showSparkle) {
                             const hopY = isSpotted
-                                ? h.baseY + Math.abs(Math.sin(time * 7 + h.phase)) * 0.1
+                                ? h.baseY + Math.abs(Math.sin(time * 7 + h.phase)) * 0.08
                                 : h.baseY;
                             const rotY = isSpotted ? Math.atan2(dx, dz) : h.baseRotY;
 
                             updateSingleOneMatrices(h.idx, h.baseX, hopY, h.baseZ, rotY, showNumberling, showSparkle, time);
                             matricesUpdated = true;
 
-                            if (fullDist < 2.5 && giggleSoundCooldown <= 0) {
-                                giggleSoundCooldown = 14.0;
+                            if (fullDist < 1.65 && giggleSoundCooldown <= 0) {
+                                giggleSoundCooldown = 18.0;
                                 sfx.playGiggle();
                             }
                         }
 
                         // Collection Check!
-                        if (horizDist < collectRadius && Math.abs(dy) < 1.65) {
+                        if (horizDist < collectRadius && Math.abs(dy) < 1.4) {
                             h.collected = true;
                             hideOneInstance(h.idx);
                             matricesUpdated = true;
@@ -3003,19 +2993,19 @@
                             }
                             updateHUD(nextCount);
                             sfx.playCollect(player.count < 100 ? nextCount : ((totalOnesCollected % 10) + 1));
-                            spawnCollectParticles(new THREE.Vector3(h.baseX, h.baseY, h.baseZ), 0xef2323, nextCount % 10 === 0 ? 32 : 16);
+                            spawnCollectParticles(new THREE.Vector3(h.baseX, h.baseY, h.baseZ), 0xef2323, totalOnesCollected === TOTAL_HIDING_ONES ? 60 : 14);
 
                             if (h.zone.found === h.zone.total) {
                                 sfx.playZoneClear();
                                 spawnFloatingPlusOne(player.pos, nextCount, `${h.zone.icon} ${h.zone.name} 100% Cleared!`);
-                            } else if (player.count === 100 && hasCelebrated100) {
-                                spawnFloatingPlusOne(player.pos, 100, `+1 (${totalOnesCollected.toLocaleString()}/1,999)!`);
                             } else {
                                 spawnFloatingPlusOne(player.pos, nextCount);
                             }
 
-                            if (nextCount === 100 && !hasCelebrated100) {
-                                hasCelebrated100 = true;
+                            // Celebrate ONLY when all 1,999 hiding Ones have been found!
+                            if (totalOnesCollected >= TOTAL_HIDING_ONES && !hasCelebrated1999) {
+                                hasCelebrated1999 = true;
+                                sfx.playHundredFanfare();
                                 spawn100Fireworks(player.pos);
                                 setTimeout(() => {
                                     victoryModalEl.classList.remove('hidden');
@@ -3030,8 +3020,8 @@
                 markOneInstancesDirty();
             }
 
-            // Ongoing fireworks at 100
-            if (player.count === 100) {
+            // Ongoing fireworks only after all 1,999 Ones are found
+            if (totalOnesCollected >= TOTAL_HIDING_ONES) {
                 fireworkTimer += dt;
                 if (fireworkTimer > 1.8) {
                     fireworkTimer = 0;
@@ -3062,7 +3052,7 @@
 
             clouds.forEach(c => {
                 c.mesh.position.x += c.speed * dt;
-                if (c.mesh.position.x > WORLD_HALF + 20) c.mesh.position.x = -WORLD_HALF - 20;
+                if (c.mesh.position.x > WORLD_HALF_X + 30) c.mesh.position.x = -WORLD_HALF_X - 30;
             });
 
             // Adaptive Third-Person Camera with Scroll Zoom
