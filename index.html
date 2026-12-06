@@ -3,172 +3,211 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>Numberblocks: Triple Jump to 105!</title>
+  <meta name="theme-color" content="#8ed8c5">
+  <title>Blockland Search</title>
   <style>
     * { box-sizing: border-box; }
-    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; font-family: system-ui, sans-serif; background: #79d4ff; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; font-family: system-ui, sans-serif; background: #9cddc8; }
     canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-    #hud { position: fixed; top: 14px; left: 14px; z-index: 2; padding: 10px 16px; border: 3px solid #ef4444; border-radius: 18px; background: #ffffffed; color: #172554; font-weight: 800; box-shadow: 0 5px 0 #0002; }
-    #help { position: fixed; top: 14px; right: 14px; z-index: 2; padding: 9px 13px; border-radius: 14px; background: #ffffffdd; font-weight: 700; color: #334155; }
-    #touch { position: fixed; bottom: 18px; left: 18px; right: 18px; z-index: 2; display: flex; justify-content: space-between; pointer-events: none; }
-    .group { display: flex; gap: 10px; }
-    button { border: 3px solid white; border-radius: 50%; width: 64px; height: 64px; background: #fbbf24; color: #422006; font-size: 23px; font-weight: 900; box-shadow: 0 5px 0 #0003; touch-action: none; pointer-events: auto; }
-    #jump { width: 82px; height: 82px; background: #34d399; color: white; font-size: 15px; }
-    #overlay { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; padding: 20px; background: #082f49aa; }
-    #card { max-width: 470px; padding: 28px; border: 7px solid #ef4444; border-radius: 30px; text-align: center; background: white; color: #1e293b; box-shadow: 0 18px 50px #0004; }
-    #card h1 { margin: 0 0 10px; color: #ef4444; }
-    #start { width: auto; height: auto; padding: 14px 28px; border-radius: 16px; background: #ef4444; color: white; font-size: 20px; }
+    #hud { position: fixed; z-index: 2; top: 14px; left: 14px; padding: 11px 16px; border: 3px solid #255c51; border-radius: 17px; background: #fffF; color: #173a35; font-weight: 850; box-shadow: 0 5px 0 #17483d33; }
+    #hud small { display: block; font-size: 12px; font-weight: 700; opacity: .75; }
+    #help { position: fixed; z-index: 2; top: 14px; right: 14px; max-width: 290px; padding: 10px 13px; border-radius: 14px; background: #ffffffed; color: #294a44; font-size: 13px; font-weight: 700; text-align: center; }
+    #zoom { position: fixed; z-index: 2; right: 16px; bottom: 18px; display: flex; gap: 8px; }
+    #zoom button, #start { border: 2px solid #fff; border-radius: 13px; background: #255c51; color: white; font-weight: 900; box-shadow: 0 4px 0 #123b32; cursor: pointer; }
+    #zoom button { width: 48px; height: 46px; font-size: 23px; }
+    #target { position: fixed; z-index: 2; top: 80px; left: 14px; display: flex; align-items: center; gap: 9px; padding: 8px 11px; border-radius: 14px; background: #ffffffed; color: #294a44; font-weight: 800; }
+    #targetIcon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: #ffcd45; border: 2px solid white; color: #613f09; font-size: 17px; box-shadow: inset -4px -4px #d69425; }
+    #overlay { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; padding: 20px; background: #123d36a8; }
+    #card { max-width: 460px; padding: 27px; border: 6px solid #255c51; border-radius: 28px; background: white; color: #294a44; text-align: center; box-shadow: 0 18px 50px #0004; }
+    #card h1 { margin: 0 0 8px; color: #255c51; }
+    #card p { line-height: 1.5; }
+    #start { height: auto; padding: 13px 25px; background: #ef9b27; color: #352508; font-size: 18px; }
     .hidden { display: none !important; }
-    @media (max-width: 700px) { #help { top: 78px; left: 14px; right: auto; font-size: 12px; } }
+    @media (max-width: 600px) { #help { top: 136px; left: 14px; right: auto; font-size: 11px; } #target { top: 78px; } #hud { padding: 8px 11px; } }
   </style>
 </head>
 <body>
-  <canvas id="game" aria-label="Numberblocks triple-jump game"></canvas>
-  <div id="hud">Numberblobs: <span id="score">0</span> / 105</div>
-  <div id="help">A/D or ←/→ move · Space jumps up to 3 times</div>
-  <div id="touch">
-    <div class="group"><button id="left" aria-label="Move left">◀</button><button id="right" aria-label="Move right">▶</button></div>
-    <button id="jump" aria-label="Jump">JUMP<br>0/3</button>
-  </div>
-  <div id="overlay"><div id="card"><h1>Triple Jump Numberland!</h1><p>Explore the meadow and collect all <strong>105 Numberblobs</strong>. Jump once, twice, or three times before you land!</p><p><strong>Move:</strong> A/D or arrow keys<br><strong>Jump:</strong> Space or the green button</p><button id="start">Start exploring!</button></div></div>
+  <canvas id="game" aria-label="Isometric hidden block search game"></canvas>
+  <div id="hud">Found: <span id="score">0</span> / 1<small>1,000 characters in Blockland</small></div>
+  <div id="target"><span id="targetIcon">1</span> Find the single-block friend</div>
+  <div id="help">Drag to explore · WASD / arrow keys to move · Scroll or +/- to zoom · Tap a character to inspect</div>
+  <div id="zoom"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button></div>
+  <div id="overlay"><div id="card"><h1>Welcome to Blockland!</h1><p>One tiny single-block friend is hiding among <strong>1,000 colorful block characters</strong> in a 1,500 × 1,500 world. Explore carefully—many look almost alike!</p><p>Drag or use the arrow keys to pan. Zoom in to inspect the crowd, then tap the hidden friend.</p><button id="start">Start searching</button></div></div>
 <script>
 (() => {
+  'use strict';
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
   const scoreEl = document.getElementById('score');
-  const jumpButton = document.getElementById('jump');
   const overlay = document.getElementById('overlay');
-  const W = 6800, groundY = 0;
-  let width = 0, height = 0, dpr = 1, cameraX = 0, score = 0, started = false, won = false;
+  const WORLD = 1500;
+  const TAU = Math.PI * 2;
+  let width = 0, height = 0, dpr = 1, zoom = 0.62, camX = WORLD / 2, camY = WORLD / 2;
+  let started = false, won = false, dragging = false, lastX = 0, lastY = 0;
   const keys = Object.create(null);
-  const player = { x: 90, y: 0, w: 38, h: 48, vx: 0, vy: 0, jumps: 0, grounded: true };
-  const blobs = Array.from({ length: 105 }, (_, i) => ({
-    x: 190 + i * 61, y: 0, got: false, hue: (i * 47) % 360, phase: i * 0.7
-  }));
-  const platforms = Array.from({ length: 14 }, (_, i) => ({ x: 420 + i * 450, y: 0, w: 150, h: 18 }));
+  // Seeded placement makes the hidden friend stay in the same place on every visit.
+  let seed = 847219;
+  function random() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+  const people = [];
+  const targetIndex = 683;
+  for (let i = 0; i < 1000; i++) {
+    const n = i === targetIndex ? 1 : 2 + Math.floor(random() * 7);
+    people.push({ x: 38 + random() * (WORLD - 76), y: 38 + random() * (WORLD - 76), n, hue: Math.floor(random() * 360), phase: random() * TAU, found: false, target: i === targetIndex });
+  }
+  people.sort((a, b) => a.x + a.y - (b.x + b.y));
+
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     width = window.innerWidth; height = window.innerHeight;
-    canvas.width = width * dpr; canvas.height = height * dpr;
+    canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  function floorY() { return height - 90; }
-  function syncJumpButton() { jumpButton.innerHTML = `JUMP<br>${player.jumps}/3`; }
-  function jump() {
-    if (!started || won || player.jumps >= 3) return;
-    player.jumps++;
-    player.grounded = false;
-    player.vy = player.jumps === 1 ? -590 : -535;
-    syncJumpButton();
-  }
-  function startGame() {
-    started = true;
-    overlay.classList.add('hidden');
-    player.y = floorY() - player.h;
-    requestAnimationFrame(loop);
-  }
-  document.getElementById('start').addEventListener('click', startGame);
-  window.addEventListener('resize', resize);
-  resize();
-  window.addEventListener('keydown', e => {
-    if (['Space', 'ArrowLeft', 'ArrowRight', 'ArrowUp'].includes(e.code)) e.preventDefault();
-    keys[e.code] = true;
-    if (e.code === 'Space' && !e.repeat) jump();
-  });
-  window.addEventListener('keyup', e => { keys[e.code] = false; });
-  function holdButton(id, code) {
-    const button = document.getElementById(id);
-    button.addEventListener('pointerdown', e => { e.preventDefault(); keys[code] = true; button.setPointerCapture(e.pointerId); });
-    const release = () => { keys[code] = false; };
-    button.addEventListener('pointerup', release);
-    button.addEventListener('pointercancel', release);
-    button.addEventListener('lostpointercapture', release);
-  }
-  holdButton('left', 'ArrowLeft'); holdButton('right', 'ArrowRight');
-  jumpButton.addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
-  function draw() {
-    const floor = floorY();
-    const sky = ctx.createLinearGradient(0, 0, 0, height);
-    sky.addColorStop(0, '#67c8ff'); sky.addColorStop(1, '#d9f6ff');
-    ctx.fillStyle = sky; ctx.fillRect(0, 0, width, height);
-    // Soft clouds and distant hills
-    ctx.fillStyle = '#ffffffaa';
-    for (let i = 0; i < 7; i++) {
-      const x = ((i * 230 - cameraX * 0.25) % (width + 180) + width + 180) % (width + 180) - 80;
-      const y = 85 + (i % 3) * 55;
-      ctx.beginPath(); ctx.arc(x, y, 24, 0, Math.PI * 2); ctx.arc(x + 27, y - 8, 31, 0, Math.PI * 2); ctx.arc(x + 58, y, 22, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.fillStyle = '#86cf75';
-    for (let i = 0; i < 7; i++) { const x = i * 240 - (cameraX * 0.45 % 240); ctx.beginPath(); ctx.ellipse(x, floor + 12, 190, 75, 0, Math.PI, 0); ctx.fill(); }
-    ctx.fillStyle = '#4ade80'; ctx.fillRect(0, floor, width, height - floor);
-    ctx.fillStyle = '#22c55e'; ctx.fillRect(0, floor, width, 12);
-    // Platforms
-    platforms.forEach(p => {
-      const x = p.x - cameraX, y = floor - p.y;
-      if (x + p.w < 0 || x > width) return;
-      ctx.fillStyle = '#a16207'; ctx.fillRect(x, y, p.w, p.h);
-      ctx.fillStyle = '#fbbf24'; ctx.fillRect(x, y, p.w, 6);
-    });
-    // Collectible Numberblobs
-    blobs.forEach(b => {
-      if (b.got) return;
-      const x = b.x - cameraX;
-      if (x < -30 || x > width + 30) return;
-      const bob = Math.sin(performance.now() / 260 + b.phase) * 4;
-      ctx.save(); ctx.translate(x, floor - 25 + bob);
-      ctx.fillStyle = `hsl(${b.hue} 85% 58%)`; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.roundRect(-14, -17, 28, 34, 9); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#172554'; ctx.beginPath(); ctx.arc(-5, -4, 2, 0, Math.PI * 2); ctx.arc(5, -4, 2, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#172554'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(0, 2, 5, 0.15, Math.PI - 0.15); ctx.stroke(); ctx.restore();
-    });
-    // Player One
-    const px = player.x - cameraX, py = player.y;
-    ctx.fillStyle = '#ef2323'; ctx.strokeStyle = 'white'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.roundRect(px, py, player.w, player.h, 9); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = 'white'; ctx.beginPath(); ctx.arc(px + 13, py + 16, 6, 0, Math.PI * 2); ctx.arc(px + 26, py + 16, 6, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#172554'; ctx.beginPath(); ctx.arc(px + 14, py + 16, 2.5, 0, Math.PI * 2); ctx.arc(px + 27, py + 16, 2.5, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px + 20, py + 26, 7, 0.15, Math.PI - 0.15); ctx.stroke();
-  }
-  let last = 0;
-  function loop(now) {
-    if (!started || won) return;
-    requestAnimationFrame(loop);
-    const dt = Math.min((now - last) / 1000 || 0, 0.033); last = now;
-    const left = keys.ArrowLeft || keys.KeyA, right = keys.ArrowRight || keys.KeyD;
-    player.vx = (right - left) * 300;
-    player.x = Math.max(0, Math.min(W - player.w, player.x + player.vx * dt));
-    const wasY = player.y;
-    player.vy += 1500 * dt;
-    player.y += player.vy * dt;
-    player.grounded = false;
-    const floor = floorY();
-    if (player.y + player.h >= floor) { player.y = floor - player.h; player.vy = 0; player.grounded = true; }
-    // Landing on raised platforms resets the triple-jump sequence too.
-    platforms.forEach(p => {
-      const top = floor - p.y;
-      const overlapsX = player.x + player.w > p.x && player.x < p.x + p.w;
-      if (overlapsX && player.vy >= 0 && wasY + player.h <= top && player.y + player.h >= top) {
-        player.y = top - player.h; player.vy = 0; player.grounded = true;
-      }
-    });
-    if (player.grounded) { player.jumps = 0; syncJumpButton(); }
-    blobs.forEach(b => {
-      if (!b.got && Math.abs((player.x + player.w / 2) - b.x) < 27 && Math.abs((player.y + player.h / 2) - (floor - 25)) < 37) {
-        b.got = true; score++; scoreEl.textContent = score;
-        if (score === 105) {
-          won = true;
-          document.querySelector('#card h1').textContent = 'You found all 105!';
-          document.querySelector('#card p').innerHTML = 'Amazing exploring! You caught every Numberblob!';
-          document.getElementById('start').textContent = 'Play again';
-          document.getElementById('start').onclick = () => location.reload();
-          overlay.classList.remove('hidden');
-        }
-      }
-    });
-    cameraX = Math.max(0, Math.min(W - width, player.x - width * 0.35));
     draw();
   }
-  draw();
+  // Isometric projection: the playfield itself is exactly 1,500 x 1,500 world units.
+  function project(x, y) {
+    const dx = x - camX, dy = y - camY;
+    return { x: width / 2 + (dx - dy) * 0.70710678 * zoom, y: height / 2 + (dx + dy) * 0.35355339 * zoom };
+  }
+  function screenToWorld(sx, sy) {
+    const u = (sx - width / 2) / zoom / 0.70710678;
+    const v = (sy - height / 2) / zoom / 0.35355339;
+    return { x: camX + (u + v) / 2, y: camY + (v - u) / 2 };
+  }
+  function clampCamera() {
+    camX = Math.max(-180, Math.min(WORLD + 180, camX));
+    camY = Math.max(-180, Math.min(WORLD + 180, camY));
+  }
+  function polygon(points, fill, stroke, lineWidth = 1) {
+    ctx.beginPath(); ctx.moveTo(points[0][0], points[0][1]);
+    for (let i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
+    ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
+    if (stroke) { ctx.lineWidth = lineWidth; ctx.strokeStyle = stroke; ctx.stroke(); }
+  }
+  function drawWorld() {
+    const sky = ctx.createLinearGradient(0, 0, 0, height);
+    sky.addColorStop(0, '#b8eee2'); sky.addColorStop(1, '#e9f4bd');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, width, height);
+    const corners = [[0,0],[WORLD,0],[WORLD,WORLD],[0,WORLD]].map(([x,y]) => project(x,y));
+    polygon(corners.map(p => [p.x,p.y]), '#b9df92', '#527b50', 4);
+    // Soft, subtle checker patches and paths help convey depth without making the crowd easier to spot.
+    for (let x = 0; x < WORLD; x += 100) for (let y = 0; y < WORLD; y += 100) {
+      if ((x / 100 + y / 100) % 2 !== 0) continue;
+      const p1 = project(x,y), p2 = project(x+100,y), p3 = project(x+100,y+100), p4 = project(x,y+100);
+      polygon([[p1.x,p1.y],[p2.x,p2.y],[p3.x,p3.y],[p4.x,p4.y]], '#ffffff12');
+    }
+    // A few background rocks and shrubs, placed away from the hidden character's identifying silhouette.
+    for (let i = 0; i < 38; i++) {
+      const x = (i * 397 + 123) % WORLD, y = (i * 719 + 233) % WORLD;
+      const p = project(x,y);
+      if (p.x < -40 || p.x > width+40 || p.y < -40 || p.y > height+40) continue;
+      ctx.fillStyle = '#527b5030'; ctx.beginPath(); ctx.ellipse(p.x, p.y, 13*zoom, 5*zoom, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = i % 2 ? '#4e9a68' : '#739b4b'; ctx.beginPath(); ctx.arc(p.x, p.y-5*zoom, 7*zoom, 0, TAU); ctx.fill();
+    }
+  }
+  function drawCharacter(person, now) {
+    const p = project(person.x, person.y);
+    const unit = Math.max(0.35, zoom);
+    const w = 29 * unit, d = 19 * unit, h = (13 + person.n * 7) * unit;
+    const bob = Math.sin(now / 580 + person.phase) * 1.1 * unit;
+    const left = p.x - w/2, top = p.y - h - d/2 + bob;
+    // Grounding shadow.
+    ctx.fillStyle = '#315b4938'; ctx.beginPath(); ctx.ellipse(p.x, p.y+1, w*.72, d*.48, 0, 0, TAU); ctx.fill();
+    const c = `hsl(${person.hue} 78% 58%)`, side = `hsl(${person.hue} 66% 42%)`, topColor = `hsl(${person.hue} 84% 73%)`;
+    // Three shaded faces give each little character a clearly 3D, toy-like block body.
+    polygon([[left,top],[left+w,top],[left+w+d*.45,top-d*.28],[left+d*.45,top-d*.28]], topColor, '#ffffffaa', Math.max(0.6, unit));
+    polygon([[left+w,top],[left+w+d*.45,top-d*.28],[left+w+d*.45,p.y-d*.15],[left+w,p.y]], side, '#263d3b88', Math.max(0.6, unit));
+    polygon([[left,top],[left+w,top],[left+w,p.y],[left,p.y]], c, '#263d3b88', Math.max(0.6, unit));
+    // Fine seams make the taller characters read as stacked blocks, not flat rectangles.
+    for (let j = 1; j < person.n; j++) {
+      const seamY = p.y - (h * j / person.n);
+      ctx.strokeStyle = '#ffffff6b'; ctx.lineWidth = Math.max(.5, unit*.75);
+      ctx.beginPath(); ctx.moveTo(left+1, seamY); ctx.lineTo(left+w-1, seamY); ctx.stroke();
+    }
+    // Friendly original faces on the front plane.
+    const eyeY = top + Math.min(h*.43, 13*unit), eyeX = p.x;
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.ellipse(eyeX-5*unit, eyeY, 3.2*unit, 4.1*unit, 0, 0, TAU); ctx.ellipse(eyeX+5*unit, eyeY, 3.2*unit, 4.1*unit, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#193b39'; ctx.beginPath(); ctx.arc(eyeX-4.3*unit, eyeY+.5*unit, 1.45*unit, 0, TAU); ctx.arc(eyeX+5.7*unit, eyeY+.5*unit, 1.45*unit, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#713c39'; ctx.lineWidth = Math.max(1, 1.4*unit); ctx.beginPath(); ctx.arc(p.x, eyeY+5*unit, 4*unit, .18, Math.PI-.18); ctx.stroke();
+    if (person.found) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p.x, top+h*.48, w*.75, 0, TAU); ctx.stroke(); }
+  }
+  function draw() {
+    if (!ctx || !width || !height) return;
+    const now = performance.now();
+    drawWorld();
+    // The array is depth-sorted once, so characters naturally overlap in isometric order.
+    for (const person of people) {
+      const p = project(person.x, person.y);
+      if (p.x < -70 || p.x > width+70 || p.y < -100 || p.y > height+80) continue;
+      drawCharacter(person, now);
+    }
+    if (started && !won) requestAnimationFrame(draw);
+  }
+  function start() { if (started) return; started = true; overlay.classList.add('hidden'); draw(); }
+  document.getElementById('start').addEventListener('click', start);
+  window.addEventListener('resize', resize);
+  window.addEventListener('keydown', e => {
+    if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code)) e.preventDefault();
+    keys[e.code] = true;
+    if (e.code === 'Equal' || e.code === 'NumpadAdd') zoom = Math.min(1.8, zoom*1.15);
+    if (e.code === 'Minus' || e.code === 'NumpadSubtract') zoom = Math.max(.25, zoom/1.15);
+  });
+  window.addEventListener('keyup', e => { keys[e.code] = false; });
+  document.getElementById('plus').addEventListener('click', () => { zoom = Math.min(1.8, zoom*1.25); draw(); });
+  document.getElementById('minus').addEventListener('click', () => { zoom = Math.max(.25, zoom/1.25); draw(); });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.max(.25, Math.min(1.8, zoom * (e.deltaY < 0 ? 1.12 : .89))); draw(); }, { passive: false });
+  canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX-lastX, dy = e.clientY-lastY; lastX=e.clientX; lastY=e.clientY;
+    const u = dx / zoom / .70710678, v = dy / zoom / .35355339;
+    camX -= (u+v)/2; camY -= (v-u)/2; clampCamera(); draw();
+  });
+  canvas.addEventListener('pointerup', e => {
+    if (!dragging) return;
+    const moved = Math.hypot(e.clientX-lastX, e.clientY-lastY);
+    dragging = false;
+    // On a tap/click, inspect the closest character under the pointer.
+    if (moved < 7 && started && !won) inspect(e.clientX, e.clientY);
+  });
+  canvas.addEventListener('pointercancel', () => { dragging = false; });
+  function inspect(sx, sy) {
+    let nearest = null, nearestD = Infinity;
+    for (const person of people) {
+      if (person.found) continue;
+      const p = project(person.x, person.y);
+      const d = Math.hypot(p.x-sx, p.y-22*zoom-sy);
+      if (d < nearestD) { nearestD=d; nearest=person; }
+    }
+    if (!nearest || nearestD > Math.max(22, 38*zoom)) return;
+    if (nearest.target) {
+      nearest.found = true; won = true; scoreEl.textContent = '1';
+      document.querySelector('#card h1').textContent = 'You found the hidden friend!';
+      document.querySelector('#card p').innerHTML = 'Fantastic spotting! You found the single-block friend hiding in the 1,500 × 1,500 world.';
+      document.getElementById('start').textContent = 'Explore again';
+      document.getElementById('start').onclick = () => location.reload();
+      overlay.classList.remove('hidden');
+    } else {
+      // A brief, non-blocking hint confirms a character was tapped without revealing the target.
+      const old = document.getElementById('hint');
+      if (old) old.remove();
+      const hint = document.createElement('div'); hint.id='hint'; hint.textContent='Not this one—keep looking!';
+      hint.style.cssText='position:fixed;z-index:3;left:50%;bottom:24px;transform:translateX(-50%);padding:10px 16px;border-radius:12px;background:#fff;color:#294a44;font-weight:800;box-shadow:0 3px 12px #0003';
+      document.body.appendChild(hint); setTimeout(() => hint.remove(), 1100);
+    }
+  }
+  let previous = 0;
+  function move(now) {
+    requestAnimationFrame(move);
+    if (!started || won) return;
+    const dt = Math.min((now-previous)/1000 || 0, .04); previous=now;
+    const left = keys.ArrowLeft || keys.KeyA, right = keys.ArrowRight || keys.KeyD;
+    const up = keys.ArrowUp || keys.KeyW, down = keys.ArrowDown || keys.KeyS;
+    const speed = 430 * dt / zoom;
+    // Camera movement is kept in world axes for intuitive keyboard navigation.
+    camX += (right-left)*speed; camY += (down-up)*speed; clampCamera();
+  }
+  resize(); requestAnimationFrame(move);
 })();
 </script>
 </body>
