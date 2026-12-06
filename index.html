@@ -104,13 +104,16 @@
                         <span id="hud-count" class="text-red-500">1</span>
                         <span class="text-slate-400 text-base sm:text-2xl">/ 100</span>
                     </div>
+                    <div class="text-[11px] sm:text-xs font-bold text-slate-600 mt-0.5">
+                        Ones Found: <span id="hud-ones-found" class="text-red-500">0</span> / 1,999
+                    </div>
                 </div>
             </div>
 
             <!-- Equation & Proximity Pulse Pill -->
             <div class="flex flex-wrap gap-1.5">
                 <div id="equation-pill" class="bg-amber-300/95 border-2 border-amber-500 text-amber-950 font-bold text-xs sm:text-sm px-3.5 py-1 rounded-2xl shadow-md">
-                    1 = One! Search all 6 zones for 99 hiding Ones!
+                    1 = One! Find 99 of the 1,999 hiding Ones to make 100!
                 </div>
                 <div id="pulse-pill" class="hidden bg-indigo-600/95 border-2 border-indigo-300 text-white font-bold text-xs sm:text-sm px-3.5 py-1 rounded-2xl shadow-md">
                     📡 Listening...
@@ -123,7 +126,7 @@
             <!-- Collapsible Zone Tracker Card -->
             <div class="bg-white/95 backdrop-blur-md rounded-2xl border-4 border-sky-500 numberblock-shadow overflow-hidden">
                 <button id="btn-toggle-zones" class="w-full px-3 py-2 bg-sky-500 hover:bg-sky-400 text-white font-bold text-xs sm:text-sm flex items-center justify-between gap-2 cursor-pointer">
-                    <span>🗺️ Zones (<span id="zones-remaining-total">99</span> left)</span>
+                    <span>🗺️ Zones (<span id="zones-remaining-total">1,999</span> left)</span>
                     <span id="zone-chevron">▼</span>
                 </button>
                 <div id="zone-tracker-body" class="p-2.5 flex flex-col gap-1.5 text-xs sm:text-[13px] min-w-[165px] sm:min-w-[205px]">
@@ -204,10 +207,10 @@
                 <span class="w-8 h-8 rounded-lg bg-white border-2 border-red-500 text-red-600 font-bold flex items-center justify-center shadow">10</span>
             </div>
             <h1 class="text-3xl sm:text-4xl font-bold text-slate-800 mb-2">
-                Numberblocks 3D:<br><span class="text-red-500">Mega Hide & Seek to 100!</span>
+                Numberblocks 3D:<br><span class="text-red-500">1,999 Ones Hide & Seek!</span>
             </h1>
             <p class="text-slate-600 text-sm sm:text-base mb-4 leading-relaxed">
-                99 sneaky <strong class="text-red-500">Numberblock Ones</strong> are cleverly hidden across <strong>6 huge lands</strong>—inside hollow logs, behind waterfalls, deep in the Emerald Hedge Maze, under bridges, inside canyon caves, and atop climbable block towers!
+                <strong>1,999 sneaky <span class="text-red-500">Numberblock Ones</span></strong> are hiding across <strong>6 huge lands</strong>! Collect <strong>99 Ones</strong> to build <strong>Numberblock 100</strong>, or hunt down all <strong>1,999</strong> across the 1000×1000 world!
             </p>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-bold text-slate-700 bg-slate-100 p-3 rounded-2xl mb-5 text-left">
                 <div>🌻 Sunny Meadow</div>
@@ -233,7 +236,7 @@
                 I AM 100!
             </h2>
             <p class="text-slate-700 text-base sm:text-lg mb-5">
-                Legendary explorer! You searched every corner of Numberland, found all 99 hiding Ones, and built the giant <strong>10 × 10</strong> square!
+                Legendary explorer! You found 99 hiding Ones and built the giant <strong>10 × 10</strong> square! Keep exploring if you want to find all <strong>1,999 Ones</strong>!
             </p>
             <div class="flex flex-col sm:flex-row gap-3">
                 <button id="btn-keep-exploring" class="numberblock-btn flex-1 py-3.5 px-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold text-lg border-b-4 border-amber-600 cursor-pointer">
@@ -974,7 +977,28 @@
             // =================================================================
             // ZONE 1: SUNNY MEADOW (Central & South: x in [-115, 115], z in [-85, 470])
             // =================================================================
-            // ZONE 1: SUNNY MEADOW (Center & South: x in [-65, 65], z in [-45, 200])
+            const meadowTrees = [
+                [-28, -22], [32, -26], [-42, 38], [46, 44], [-22, 110],
+                [35, 135], [-48, 210], [44, 240], [-30, 320], [38, 355],
+                [-52, 415], [50, 425]
+            ];
+            meadowTrees.forEach(([mx, mz], i) => {
+                addTree(mx, mz, 1.05 + (i % 2) * 0.2, false);
+                addBush(mx + 2.2, mz + 1.8, 1.2);
+                registerHidingSpot(mx - 1.9, 0, mz - 1.7, `Sunny Meadow Tree #${i + 1}`);
+            });
+
+            // Starter Numberblock Stepping Stones & Meadow Gazebo
+            addStaircase(-16, 42, 1, 0, 5, 3.2, 2.0, 0.9);
+            addSolidBox(0, 4.5, 42, 12, 0.7, 10, 0xffd500, { borderColor: 0xca8a04 });
+            registerHidingSpot(0, 4.85, 42, 'Sunny Meadow Lookout');
+
+            addSolidBox(-8, 2.2, 175, 4, 4.4, 10, 0xef2323);
+            addSolidBox(8, 2.2, 175, 4, 4.4, 10, 0x29b6f6);
+            addSolidBox(0, 4.8, 175, 22, 1.0, 10, 0xffd500);
+            registerHidingSpot(0, 0, 175, 'South Meadow Arch');
+            registerHidingSpot(0, 5.3, 175, 'Top of South Meadow Arch');
+
             // =================================================================
             // ZONE 2: WHISPERING FOREST (Northwest: x < -115, z < -85)
             // =================================================================
@@ -2014,312 +2038,495 @@
                         gL.position.y = -armLen * 0.5;
                         this.leftArm.add(gL);
                     }
-                    const gR = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), gloveMat);
+                    const gR = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 10), gloveMat);
                     gR.position.y = -armLen * 0.5;
                     this.rightArm.add(gR);
                 }
 
-                // Extra Octoblock arms for Numberblock 8!
-                if (count === 8) {
-                    for (let side of [-1, 1]) {
-                        for (let tier = 0; tier < 3; tier++) {
-                            const extraArm = new THREE.Mesh(armGeom, limbMat);
-                            extraArm.position.set(side * (this.visualWidth * 0.5 + 0.16), legHeight + (tier + 0.6) * blockSize, 0);
-                            extraArm.rotation.z = -side * (0.35 + tier * 0.12);
-                            this.bodyContainer.add(extraArm);
-                        }
-                    }
-                }
-
                 this.bodyContainer.add(this.leftLeg, this.rightLeg, this.leftArm, this.rightArm);
 
-                const numScale = count === 100 ? 3.8 : (count >= 10 ? 2.7 : 2.1);
-                this.numberlingSprite.scale.set(numScale, numScale * 0.62, 1);
-                this.numberlingSprite.position.set(0, this.visualHeight + (count === 100 ? 1.5 : 1.05), 0);
+                const spriteScale = count >= 100 ? 3.2 : (count >= 10 ? 2.1 : 1.75);
+                this.numberlingSprite.scale.set(spriteScale, spriteScale * 0.625, 1);
+                this.numberlingSprite.position.set(0, this.visualHeight + (count >= 100 ? 1.55 : 0.95), 0);
 
                 this.bounceAnim = 1.0;
             }
 
-            // Full 3D AABB Platforming & Wall Collision Solver
+            jump() {
+                if (this.jumpsUsed < this.maxJumps) {
+                    this.jumpsUsed++;
+                    const boost = this.jumpsUsed === 1 ? 16.5 : (this.jumpsUsed === 2 ? 18.0 : 20.5);
+                    this.vel.y = boost;
+                    this.isGrounded = false;
+                    this.bounceAnim = 0.65;
+                    if (this.jumpsUsed === 3) {
+                        this.tripleFlipAngle = Math.PI * 2;
+                        spawnCollectParticles(this.pos, 0xffd500, 14);
+                    } else if (this.jumpsUsed === 2) {
+                        spawnCollectParticles(this.pos, 0x22c55e, 8);
+                    }
+                    sfx.playJump(this.jumpsUsed);
+                    updateJumpDots(this.jumpsUsed);
+                }
+            }
+
+            checkCollisionAt(nx, ny, nz) {
+                const halfW = Math.min(this.visualWidth * 0.34, 1.35);
+                const halfD = 0.42;
+                const height = Math.max(0.9, this.visualHeight);
+
+                for (let i = 0; i < colliders.length; i++) {
+                    const b = colliders[i];
+                    if (ny + height > b.minY + 0.08 && ny < b.maxY - 0.08) {
+                        if (nx + halfW > b.minX && nx - halfW < b.maxX &&
+                            nz + halfD > b.minZ && nz - halfD < b.maxZ) {
+                            return true;
+                        }
+                    }
+                }
+                return false;
+            }
+
             update(dt, moveDir, isSprinting, time) {
-                const baseSpeed = isSprinting ? 23.5 : 14.5;
-                const speed = baseSpeed + Math.min(this.count * 0.03, 3.0);
+                const baseSpeed = 14.5;
+                const speed = isSprinting ? baseSpeed * 1.65 : baseSpeed;
 
                 if (moveDir.lengthSq() > 0.001) {
-                    this.vel.x = moveDir.x * speed;
-                    this.vel.z = moveDir.z * speed;
-
-                    const targetAngle = Math.atan2(moveDir.x, moveDir.z);
-                    let diff = targetAngle - this.rotationY;
+                    const targetYaw = Math.atan2(moveDir.x, moveDir.z);
+                    let diff = targetYaw - this.rotationY;
                     while (diff > Math.PI) diff -= Math.PI * 2;
                     while (diff < -Math.PI) diff += Math.PI * 2;
-                    this.rotationY += diff * Math.min(1, dt * 13);
+                    this.rotationY += diff * Math.min(1, 14 * dt);
 
-                    this.walkCycle += dt * (isSprinting ? 18 : 13);
-                    this.stepTimer += dt * (isSprinting ? 1.5 : 1.0);
+                    const nextX = Math.max(-WORLD_HALF + 3, Math.min(WORLD_HALF - 3, this.pos.x + moveDir.x * speed * dt));
+                    if (!this.checkCollisionAt(nextX, this.pos.y, this.pos.z)) {
+                        this.pos.x = nextX;
+                    }
+
+                    const nextZ = Math.max(-WORLD_HALF + 3, Math.min(WORLD_HALF - 3, this.pos.z + moveDir.z * speed * dt));
+                    if (!this.checkCollisionAt(this.pos.x, this.pos.y, nextZ)) {
+                        this.pos.z = nextZ;
+                    }
+
+                    this.walkCycle += dt * (isSprinting ? 16 : 11);
+                    this.stepTimer += dt * (isSprinting ? 1.6 : 1.0);
                     if (this.isGrounded && this.stepTimer > 0.34) {
                         this.stepTimer = 0;
                         sfx.playFootstep(isSprinting);
                     }
                 } else {
-                    this.vel.x *= Math.pow(0.0005, dt);
-                    this.vel.z *= Math.pow(0.0005, dt);
                     this.walkCycle = 0;
                 }
 
-                // Gravity
-                this.vel.y -= 36 * dt;
-
-                // Keep collision hull compact even when player grows wide so they can still fit inside caves, logs & maze corridors!
-                const halfW = Math.min(0.85, Math.max(0.55, this.visualWidth * 0.25));
-                const bodyH = Math.max(1.2, this.visualHeight);
-
-                // 1. Move X & resolve horizontal wall collisions
-                this.pos.x += this.vel.x * dt;
-                for (let box of colliders) {
-                    if (this.pos.y + bodyH > box.minY + 0.05 && this.pos.y < box.maxY - 0.15) {
-                        if (this.pos.z + halfW > box.minZ && this.pos.z - halfW < box.maxZ) {
-                            if (this.pos.x + halfW > box.minX && this.pos.x - halfW < box.maxX) {
-                                if (this.vel.x > 0) this.pos.x = box.minX - halfW;
-                                else if (this.vel.x < 0) this.pos.x = box.maxX + halfW;
-                                this.vel.x = 0;
-                            }
-                        }
-                    }
-                }
-
-                // 2. Move Z & resolve horizontal wall collisions
-                this.pos.z += this.vel.z * dt;
-                for (let box of colliders) {
-                    if (this.pos.y + bodyH > box.minY + 0.05 && this.pos.y < box.maxY - 0.15) {
-                        if (this.pos.x + halfW > box.minX && this.pos.x - halfW < box.maxX) {
-                            if (this.pos.z + halfW > box.minZ && this.pos.z - halfW < box.maxZ) {
-                                if (this.vel.z > 0) this.pos.z = box.minZ - halfW;
-                                else if (this.vel.z < 0) this.pos.z = box.maxZ + halfW;
-                                this.vel.z = 0;
-                            }
-                        }
-                    }
-                }
-
-                // 3. Move Y & resolve floor/platform landings & ceiling bumps
+                // Gravity & Vertical Platform Collision
+                this.vel.y -= 42 * dt;
                 const prevY = this.pos.y;
                 this.pos.y += this.vel.y * dt;
-                this.isGrounded = false;
 
-                if (this.pos.y <= 0) {
-                    this.pos.y = 0;
-                    this.vel.y = 0;
-                    this.isGrounded = true;
-                    this.jumpsUsed = 0;
-                    this.tripleFlipAngle = 0;
-                    updateJumpDots(0);
-                }
+                let supportY = 0;
+                const halfW = Math.min(this.visualWidth * 0.34, 1.35);
+                const halfD = 0.42;
 
-                for (let box of colliders) {
-                    if (this.pos.x + halfW > box.minX + 0.02 && this.pos.x - halfW < box.maxX - 0.02 &&
-                        this.pos.z + halfW > box.minZ + 0.02 && this.pos.z - halfW < box.maxZ - 0.02) {
-                        // Landing on top of platform/step
-                        if (this.vel.y <= 0 && prevY >= box.maxY - 0.25 && this.pos.y <= box.maxY) {
-                            this.pos.y = box.maxY;
-                            this.vel.y = 0;
-                            this.isGrounded = true;
-                            this.jumpsUsed = 0;
-                            this.tripleFlipAngle = 0;
-                            updateJumpDots(0);
-                        }
-                        // Hitting underside of roof/arch
-                        else if (this.vel.y > 0 && prevY + bodyH <= box.minY + 0.25 && this.pos.y + bodyH >= box.minY) {
-                            this.pos.y = box.minY - bodyH;
-                            this.vel.y = 0;
+                for (let i = 0; i < colliders.length; i++) {
+                    const b = colliders[i];
+                    if (this.pos.x + halfW > b.minX && this.pos.x - halfW < b.maxX &&
+                        this.pos.z + halfD > b.minZ && this.pos.z - halfD < b.maxZ) {
+                        if (prevY >= b.maxY - 0.35 && this.pos.y <= b.maxY && this.vel.y <= 0) {
+                            supportY = Math.max(supportY, b.maxY);
                         }
                     }
                 }
 
-                this.root.position.copy(this.pos);
-                this.root.rotation.y = this.rotationY;
+                if (this.pos.y <= supportY) {
+                    this.pos.y = supportY;
+                    this.vel.y = 0;
+                    if (!this.isGrounded) {
+                        this.isGrounded = true;
+                        this.jumpsUsed = 0;
+                        this.tripleFlipAngle = 0;
+                        updateJumpDots(0);
+                    }
+                } else {
+                    this.isGrounded = false;
+                }
 
-                // Mid-air 360° celebratory flip on 3rd jump!
-                if (!this.isGrounded && this.jumpsUsed === 3 && this.tripleFlipAngle < Math.PI * 2) {
-                    this.tripleFlipAngle = Math.min(Math.PI * 2, this.tripleFlipAngle + dt * 11.5);
+                // Limb Swing & Squash/Stretch Animation
+                const swing = Math.sin(this.walkCycle) * 0.55;
+                if (this.leftLeg && this.rightLeg) {
+                    this.leftLeg.rotation.x = swing;
+                    this.rightLeg.rotation.x = -swing;
+                }
+                if (this.leftArm && this.rightArm) {
+                    this.leftArm.rotation.x = -swing * 0.8;
+                    this.rightArm.rotation.x = swing * 0.8;
+                }
+
+                if (this.bounceAnim > 0) {
+                    this.bounceAnim = Math.max(0, this.bounceAnim - dt * 3.2);
+                    const s = 1 + Math.sin(this.bounceAnim * Math.PI) * 0.16;
+                    this.bodyContainer.scale.set(2 - s, s, 2 - s);
+                } else {
+                    const idleBreath = 1 + Math.sin(time * 3.5) * 0.015;
+                    this.bodyContainer.scale.set(1, idleBreath, 1);
+                }
+
+                if (this.tripleFlipAngle > 0) {
+                    this.tripleFlipAngle = Math.max(0, this.tripleFlipAngle - dt * 11.5);
                     this.bodyContainer.rotation.x = this.tripleFlipAngle;
                 } else {
                     this.bodyContainer.rotation.x = 0;
                 }
 
-                // Animations
-                if (this.bounceAnim > 0) {
-                    this.bounceAnim = Math.max(0, this.bounceAnim - dt * 3.2);
-                    const s = 1 + Math.sin(this.bounceAnim * Math.PI) * 0.22;
-                    this.bodyContainer.scale.set(s, 2 - s, s);
-                } else {
-                    this.bodyContainer.scale.set(1, 1, 1);
-                }
-
-                if (this.walkCycle > 0 && this.isGrounded) {
-                    const swing = Math.sin(this.walkCycle) * 0.58;
-                    if (this.leftLeg) this.leftLeg.rotation.x = swing;
-                    if (this.rightLeg) this.rightLeg.rotation.x = -swing;
-                    if (this.leftArm) this.leftArm.rotation.x = -swing * 0.85;
-                    if (this.rightArm) this.rightArm.rotation.x = swing * 0.85;
-                    this.bodyContainer.position.y = Math.abs(Math.sin(this.walkCycle)) * 0.14;
-                } else {
-                    if (this.leftLeg) this.leftLeg.rotation.x = 0;
-                    if (this.rightLeg) this.rightLeg.rotation.x = 0;
-                    if (this.leftArm) this.leftArm.rotation.x = 0;
-                    if (this.rightArm) this.rightArm.rotation.x = 0;
-                    if (this.count === 100) {
-                        this.bodyContainer.position.y = Math.abs(Math.sin(time * 6)) * 0.35;
-                        this.bodyContainer.rotation.z = Math.sin(time * 4) * 0.08;
-                    } else {
-                        this.bodyContainer.position.y = 0;
-                        this.bodyContainer.rotation.z = 0;
-                    }
-                }
-            }
-
-            jump() {
-                if (this.isGrounded || this.jumpsUsed < this.maxJumps) {
-                    this.jumpsUsed++;
-                    this.isGrounded = false;
-                    // 1st jump = 16.5, 2nd jump = 18.0, 3rd Triple Jump = 20.5!
-                    const jumpPowers = [16.5, 18.0, 20.5];
-                    this.vel.y = jumpPowers[this.jumpsUsed - 1] || 16.5;
-                    this.bounceAnim = 0.85;
-                    sfx.playJump(this.jumpsUsed);
-                    updateJumpDots(this.jumpsUsed);
-
-                    if (this.jumpsUsed === 2) {
-                        spawnCollectParticles(this.pos, 0x22c55e, 10);
-                        spawnFloatingPlusOne(this.pos, this.count, '2nd Jump! ⬆️');
-                    } else if (this.jumpsUsed === 3) {
-                        this.tripleFlipAngle = 0;
-                        spawnCollectParticles(this.pos, 0xffd500, 18);
-                        spawnFloatingPlusOne(this.pos, this.count, 'TRIPLE JUMP! 🚀✨');
-                    }
-                }
+                this.root.position.copy(this.pos);
+                this.bodyContainer.rotation.y = this.rotationY;
             }
         }
 
-        // --- 6. HIDING NUMBERBLOCK ONES (99 DELIBERATELY HIDDEN SPOTS!) ---
+        // --- 6. GPU-INSTANCED 1,999 HIDING NUMBERBLOCK ONES & SPATIAL HASH GRID ---
+        const TOTAL_HIDING_ONES = 1999;
         const hidingOnes = [];
+        const spatialBuckets = new Map();
+        const SPATIAL_CELL_SIZE = 25;
         const oneNumberlingTex = createNumberlingTexture(1);
         let pulseSparkleTimer = 0;
         let pulseCooldown = 0;
         let giggleSoundCooldown = 0;
+        let totalOnesCollected = 0;
+        let hasCelebrated100 = false;
 
-        function createHidingOneMesh(spot, phaseOffset) {
-            const group = new THREE.Group();
+        // Shared GPU InstancedMeshes for all 1,999 Numberblock Ones (60 FPS!)
+        let instBodyMesh = null;
+        let instBorderMesh = null;
+        let instScleraMesh = null;
+        let instPupilMesh = null;
+        let instMouthMesh = null;
+        let instLimbMesh = null;
+        let instNumberlingMesh = null;
+        let instSparkleMesh = null;
 
-            // Authentic compact Numberblock One
-            const cube = createNumberBlockCube(NB_COLORS[1], false, 0.86);
-            cube.position.y = 0.68;
-            group.add(cube);
+        const _dummy = new THREE.Object3D();
+        const _zeroMatrix = new THREE.Matrix4().makeScale(0, 0, 0);
 
-            const face = createNumberblockFace(1);
-            face.position.set(0, 0.68, 0.42);
-            group.add(face);
+        function initInstancedOneMeshes() {
+            if (instBodyMesh) return;
 
-            const limbMat = new THREE.MeshStandardMaterial({ color: NB_COLORS[1], roughness: 0.4 });
-            const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.28, 8), limbMat);
-            legL.position.set(-0.18, 0.14, 0);
-            const legR = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.28, 8), limbMat);
-            legR.position.set(0.18, 0.14, 0);
-
-            const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.38, 8), limbMat);
-            armL.position.set(-0.5, 0.68, 0);
-            armL.rotation.z = 0.5;
-            const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.38, 8), limbMat);
-            armR.position.set(0.5, 0.68, 0);
-            armR.rotation.z = -0.5;
-            group.add(legL, legR, armL, armR);
-
-            // Subtle Numberling (only visible when fairly close so they stay hard to spot from afar!)
-            const spriteMat = new THREE.SpriteMaterial({ map: oneNumberlingTex, transparent: true, opacity: 0.0 });
-            const sprite = new THREE.Sprite(spriteMat);
-            sprite.scale.set(1.2, 0.75, 1);
-            sprite.position.set(0, 1.55, 0);
-            group.add(sprite);
-
-            // Subtle Sparkle Ring (only glows briefly if within medium range during Giggle Pulse)
-            const sparkleRing = new THREE.Mesh(
-                new THREE.RingGeometry(0.65, 0.95, 20),
-                new THREE.MeshBasicMaterial({
-                    color: 0xfef08a,
-                    transparent: true,
-                    opacity: 0.0,
-                    side: THREE.DoubleSide
-                })
+            // 1. Red Cube Body
+            instBodyMesh = new THREE.InstancedMesh(
+                new THREE.BoxGeometry(0.84, 0.84, 0.84),
+                new THREE.MeshStandardMaterial({ color: NB_COLORS[1], roughness: 0.25, metalness: 0.04 }),
+                TOTAL_HIDING_ONES
             );
-            sparkleRing.rotation.x = -Math.PI / 2;
-            sparkleRing.position.y = 0.15;
-            group.add(sparkleRing);
+            instBodyMesh.castShadow = true;
+            instBodyMesh.receiveShadow = true;
 
-            group.position.set(spot.x, spot.y, spot.z);
-            scene.add(group);
+            // 2. Crisp Dark Outline Frame
+            instBorderMesh = new THREE.InstancedMesh(
+                new THREE.BoxGeometry(0.865, 0.865, 0.865),
+                new THREE.MeshBasicMaterial({ color: 0x7f1d1d, wireframe: true }),
+                TOTAL_HIDING_ONES
+            );
 
-            return {
-                group,
-                armL,
-                armR,
-                spriteMat,
-                sparkleRing,
-                baseX: spot.x,
-                baseY: spot.y,
-                baseZ: spot.z,
-                zone: spot.zone,
-                hintTag: spot.hintTag,
-                phase: phaseOffset,
-                collected: false
-            };
+            // 3. Single Center White Eye Sclera
+            const scleraGeom = new THREE.CylinderGeometry(0.18, 0.18, 0.04, 16);
+            scleraGeom.rotateX(Math.PI / 2);
+            instScleraMesh = new THREE.InstancedMesh(
+                scleraGeom,
+                new THREE.MeshBasicMaterial({ color: 0xffffff }),
+                TOTAL_HIDING_ONES
+            );
+
+            // 4. Single Center Black Pupil
+            const pupilGeom = new THREE.CylinderGeometry(0.095, 0.095, 0.05, 14);
+            pupilGeom.rotateX(Math.PI / 2);
+            instPupilMesh = new THREE.InstancedMesh(
+                pupilGeom,
+                new THREE.MeshBasicMaterial({ color: 0x111827 }),
+                TOTAL_HIDING_ONES
+            );
+
+            // 5. Smiling Mouth
+            const mouthGeom = new THREE.BoxGeometry(0.26, 0.08, 0.04);
+            instMouthMesh = new THREE.InstancedMesh(
+                mouthGeom,
+                new THREE.MeshBasicMaterial({ color: 0x450a0a }),
+                TOTAL_HIDING_ONES
+            );
+
+            // 6. Limbs & Feet (2 instances per One -> 2 * TOTAL_HIDING_ONES)
+            const limbGeom = new THREE.CylinderGeometry(0.075, 0.095, 0.30, 8);
+            instLimbMesh = new THREE.InstancedMesh(
+                limbGeom,
+                new THREE.MeshStandardMaterial({ color: NB_COLORS[1], roughness: 0.4 }),
+                TOTAL_HIDING_ONES * 2
+            );
+
+            // 7. Floating Red "1" Numberling Billboard
+            instNumberlingMesh = new THREE.InstancedMesh(
+                new THREE.PlaneGeometry(1.15, 0.72),
+                new THREE.MeshBasicMaterial({ map: oneNumberlingTex, transparent: true, alphaTest: 0.15, side: THREE.DoubleSide }),
+                TOTAL_HIDING_ONES
+            );
+
+            // 8. Radar Sparkle Ring & Beam
+            const ringGeom = new THREE.RingGeometry(0.65, 1.05, 18);
+            ringGeom.rotateX(-Math.PI / 2);
+            instSparkleMesh = new THREE.InstancedMesh(
+                ringGeom,
+                new THREE.MeshBasicMaterial({ color: 0xfef08a, side: THREE.DoubleSide }),
+                TOTAL_HIDING_ONES
+            );
+
+            [
+                instBodyMesh,
+                instBorderMesh,
+                instScleraMesh,
+                instPupilMesh,
+                instMouthMesh,
+                instLimbMesh,
+                instNumberlingMesh,
+                instSparkleMesh
+            ].forEach(m => {
+                m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+                m.frustumCulled = false;
+                scene.add(m);
+            });
         }
 
-        function spawnAll99HidingOnes() {
-            hidingOnes.forEach(h => scene.remove(h.group));
-            hidingOnes.length = 0;
+        function updateSingleOneMatrices(idx, x, y, z, rotY, showNumberling, showSparkle, time) {
+            // Body & Outline
+            _dummy.position.set(x, y + 0.68, z);
+            _dummy.rotation.set(0, rotY, 0);
+            _dummy.scale.set(1, 1, 1);
+            _dummy.updateMatrix();
+            instBodyMesh.setMatrixAt(idx, _dummy.matrix);
+            instBorderMesh.setMatrixAt(idx, _dummy.matrix);
 
-            ZONES.forEach(z => {
-                z.total = 0;
-                z.found = 0;
+            const sinY = Math.sin(rotY);
+            const cosY = Math.cos(rotY);
+
+            // Eye Sclera (front face z + 0.43)
+            _dummy.position.set(x + sinY * 0.43, y + 0.78, z + cosY * 0.43);
+            _dummy.rotation.set(0, rotY, 0);
+            _dummy.scale.set(1, 1, 1);
+            _dummy.updateMatrix();
+            instScleraMesh.setMatrixAt(idx, _dummy.matrix);
+
+            // Eye Pupil (front face z + 0.445)
+            _dummy.position.set(x + sinY * 0.445 + cosY * 0.02, y + 0.79, z + cosY * 0.445 - sinY * 0.02);
+            _dummy.updateMatrix();
+            instPupilMesh.setMatrixAt(idx, _dummy.matrix);
+
+            // Mouth (front face z + 0.43)
+            _dummy.position.set(x + sinY * 0.43, y + 0.52, z + cosY * 0.43);
+            _dummy.updateMatrix();
+            instMouthMesh.setMatrixAt(idx, _dummy.matrix);
+
+            // Left & Right Legs
+            _dummy.position.set(x - cosY * 0.18, y + 0.15, z + sinY * 0.18);
+            _dummy.updateMatrix();
+            instLimbMesh.setMatrixAt(idx * 2, _dummy.matrix);
+
+            _dummy.position.set(x + cosY * 0.18, y + 0.15, z - sinY * 0.18);
+            _dummy.updateMatrix();
+            instLimbMesh.setMatrixAt(idx * 2 + 1, _dummy.matrix);
+
+            // Floating Numberling (only visible when near player so distant ones stay sneaky!)
+            if (showNumberling) {
+                _dummy.position.set(x, y + 1.52, z);
+                _dummy.rotation.set(0, cameraYaw, 0);
+                _dummy.scale.set(1, 1, 1);
+                _dummy.updateMatrix();
+                instNumberlingMesh.setMatrixAt(idx, _dummy.matrix);
+            } else {
+                instNumberlingMesh.setMatrixAt(idx, _zeroMatrix);
+            }
+
+            // Giggle Radar Sparkle Ring
+            if (showSparkle) {
+                const pulseScale = 1.0 + Math.sin(time * 9 + idx) * 0.28;
+                _dummy.position.set(x, y + 0.16, z);
+                _dummy.rotation.set(0, time * 2, 0);
+                _dummy.scale.set(pulseScale, 1, pulseScale);
+                _dummy.updateMatrix();
+                instSparkleMesh.setMatrixAt(idx, _dummy.matrix);
+            } else {
+                instSparkleMesh.setMatrixAt(idx, _zeroMatrix);
+            }
+        }
+
+        function hideOneInstance(idx) {
+            instBodyMesh.setMatrixAt(idx, _zeroMatrix);
+            instBorderMesh.setMatrixAt(idx, _zeroMatrix);
+            instScleraMesh.setMatrixAt(idx, _zeroMatrix);
+            instPupilMesh.setMatrixAt(idx, _zeroMatrix);
+            instMouthMesh.setMatrixAt(idx, _zeroMatrix);
+            instLimbMesh.setMatrixAt(idx * 2, _zeroMatrix);
+            instLimbMesh.setMatrixAt(idx * 2 + 1, _zeroMatrix);
+            instNumberlingMesh.setMatrixAt(idx, _zeroMatrix);
+            instSparkleMesh.setMatrixAt(idx, _zeroMatrix);
+            markOneInstancesDirty();
+        }
+
+        function markOneInstancesDirty() {
+            instBodyMesh.instanceMatrix.needsUpdate = true;
+            instBorderMesh.instanceMatrix.needsUpdate = true;
+            instScleraMesh.instanceMatrix.needsUpdate = true;
+            instPupilMesh.instanceMatrix.needsUpdate = true;
+            instMouthMesh.instanceMatrix.needsUpdate = true;
+            instLimbMesh.instanceMatrix.needsUpdate = true;
+            instNumberlingMesh.instanceMatrix.needsUpdate = true;
+            instSparkleMesh.instanceMatrix.needsUpdate = true;
+        }
+
+        function getSpatialKey(x, z) {
+            return `${Math.floor(x / SPATIAL_CELL_SIZE)},${Math.floor(z / SPATIAL_CELL_SIZE)}`;
+        }
+
+        function isPointInsideCollider(x, y, z, pad = 0.7) {
+            for (let i = 0; i < colliders.length; i++) {
+                const b = colliders[i];
+                if (y + 1.0 > b.minY + 0.05 && y < b.maxY - 0.05) {
+                    if (x + pad > b.minX && x - pad < b.maxX &&
+                        z + pad > b.minZ && z - pad < b.maxZ) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        function spawnAll1999HidingOnes() {
+            initInstancedOneMeshes();
+            hidingOnes.length = 0;
+            spatialBuckets.clear();
+            ZONES.forEach(z => { z.total = 0; z.found = 0; });
+
+            let seed = 421999;
+            function nextRand() {
+                seed = (seed * 1664525 + 1013904223) % 4294967296;
+                return seed / 4294967296;
+            }
+
+            const spots = [];
+
+            // 1. Add all curated landmark secret spots
+            curatedHidingSpots.forEach(s => {
+                spots.push({
+                    x: s.x,
+                    y: s.y,
+                    z: s.z,
+                    zone: s.zone,
+                    hintTag: s.hintTag
+                });
             });
 
-            // Use all curated hard-to-find spots + fill up to exact 99 with tricky perimeter/boulder/tree nooks
-            const finalSpots = [...curatedHidingSpots];
+            // 2. Build 850 dense cover props (thick bushes, hollow rocks, crates) across the 1000x1000 world
+            const coverSpots = [];
+            for (let d = 0; d < 850; d++) {
+                const rx = (nextRand() - 0.5) * 965;
+                const rz = (nextRand() - 0.5) * 965;
+                if (Math.hypot(rx, rz - 8) < 28) continue;
+                if (isPointInsideCollider(rx, 0, rz, 3.0)) continue;
 
-            const extraSecretCoords = [
-                [-125, 0, -55], [125, 0, -55], [-125, 0, 75], [125, 0, 75],
-                [-455, 0, -45], [455, 0, -45], [-455, 0, 55], [455, 0, 55],
-                [-185, 0, 455], [185, 0, 455], [-455, 0, 455], [455, 0, 455],
-                [-455, 0, -455], [455, 0, -455], [-115, 0, -195], [115, 0, -195],
-                [-35, 0, 455], [35, 0, 455], [-240, 0, 55], [240, 0, 55],
-                [-155, 0, 385], [155, 0, 145], [420, 0, 165], [-420, 0, 165],
-                [145, 0, -455], [-145, 0, -455], [340, 0, -85], [-340, 0, -85],
-                [28, 0, -155], [-28, 0, -155], [110, 0, 420], [-110, 0, 420]
-            ];
+                const propType = d % 3;
+                if (propType === 0) {
+                    addBoulder(rx, rz, 3.8, 3.1, 3.8);
+                    const offsets = [[-2.15, -0.3], [2.15, 0.3], [0, -2.15]];
+                    offsets.forEach(([ox, oz]) => {
+                        if (!isPointInsideCollider(rx + ox, 0, rz + oz, 0.65)) {
+                            coverSpots.push({ x: rx + ox, y: 0, z: rz + oz, zone: getZoneAt(rx, rz), hintTag: 'Tucked Behind Boulder' });
+                        }
+                    });
+                } else if (propType === 1) {
+                    addBush(rx, rz, 1.55);
+                    const offsets = [[-0.85, -0.75], [0.85, -0.8], [0, -1.05]];
+                    offsets.forEach(([ox, oz]) => {
+                        if (!isPointInsideCollider(rx + ox, 0, rz + oz, 0.65)) {
+                            coverSpots.push({ x: rx + ox, y: 0, z: rz + oz, zone: getZoneAt(rx, rz), hintTag: 'Deep Inside Bush' });
+                        }
+                    });
+                } else {
+                    addSolidBox(rx, 1.45, rz, 3.5, 2.9, 3.5, 0xd97706, { borderColor: 0x78350f });
+                    const offsets = [[-2.05, -0.4], [2.05, 0.4], [0.2, -2.05]];
+                    offsets.forEach(([ox, oz]) => {
+                        if (!isPointInsideCollider(rx + ox, 0, rz + oz, 0.65)) {
+                            coverSpots.push({ x: rx + ox, y: 0, z: rz + oz, zone: getZoneAt(rx, rz), hintTag: 'Hidden Behind Crate' });
+                        }
+                    });
+                }
+            }
 
-            for (let [ex, ey, ez] of extraSecretCoords) {
-                if (finalSpots.length >= 99) break;
-                // Add a hiding boulder + bush at each extra spot so it's genuinely concealed!
-                addBoulder(ex, ez, 3.6, 2.8, 3.6);
-                addBush(ex + 2.2, ez - 1.8, 1.15);
-                finalSpots.push({
-                    x: ex - 2.3,
-                    y: ey,
-                    z: ez + 2.1,
-                    zone: getZoneAt(ex, ez),
-                    hintTag: 'Secret Boulder Nook'
+            // 3. Fill remaining spots strictly behind cover or on high rooftops/mesas
+            let safety = 0;
+            while (spots.length + coverSpots.length < TOTAL_HIDING_ONES && safety < 50000) {
+                safety++;
+                if (coverSpots.length > 0 && nextRand() < 0.88) {
+                    spots.push(coverSpots.pop());
+                    continue;
+                }
+
+                const x = (nextRand() - 0.5) * 975;
+                const z = (nextRand() - 0.5) * 975;
+                if (Math.hypot(x, z - 8) < 30) continue;
+
+                let y = 0;
+                let validHardSpot = false;
+                for (let i = 0; i < colliders.length; i++) {
+                    const b = colliders[i];
+                    if (x + 0.75 > b.minX && x - 0.75 < b.maxX && z + 0.75 > b.minZ && z - 0.75 < b.maxZ) {
+                        if (b.maxY >= 4.0 && b.maxY <= 20.5) {
+                            y = Math.max(y, b.maxY);
+                            validHardSpot = true;
+                        } else {
+                            validHardSpot = false;
+                            break;
+                        }
+                    }
+                }
+                if (!validHardSpot) continue;
+                if (isPointInsideCollider(x, y, z, 0.75)) continue;
+
+                spots.push({
+                    x,
+                    y,
+                    z,
+                    zone: getZoneAt(x, z),
+                    hintTag: 'High Rooftop Perch'
                 });
             }
 
-            // Trim or pad to exactly 99
-            const exact99 = finalSpots.slice(0, 99);
-            exact99.forEach((spot, idx) => {
+            while (spots.length < TOTAL_HIDING_ONES && coverSpots.length > 0) {
+                spots.push(coverSpots.pop());
+            }
+
+            const exact1999 = spots.slice(0, TOTAL_HIDING_ONES);
+            exact1999.forEach((spot, idx) => {
                 spot.zone.total++;
-                hidingOnes.push(createHidingOneMesh(spot, idx * 0.85));
+                const awayYaw = Math.atan2(spot.x, spot.z);
+                const item = {
+                    idx,
+                    baseX: spot.x,
+                    baseY: spot.y,
+                    baseZ: spot.z,
+                    baseRotY: awayYaw,
+                    zone: spot.zone,
+                    hintTag: spot.hintTag,
+                    phase: (idx % 64) * 0.25,
+                    collected: false
+                };
+                hidingOnes.push(item);
+
+                const key = getSpatialKey(spot.x, spot.z);
+                if (!spatialBuckets.has(key)) spatialBuckets.set(key, []);
+                spatialBuckets.get(key).push(item);
+
+                updateSingleOneMatrices(idx, spot.x, spot.y, spot.z, awayYaw, false, false, 0);
             });
 
+            markOneInstancesDirty();
             renderZoneTracker();
         }
+        window.spawnAll1999HidingOnes = spawnAll1999HidingOnes;
 
         // --- 7. PARTICLE BURSTS & CELEBRATION CONFETTI ---
         const particles = [];
@@ -2368,6 +2575,7 @@
 
         // --- 8. UI, ZONE TRACKER & HUD UPDATES ---
         const hudCountEl = document.getElementById('hud-count');
+        const hudOnesFoundEl = document.getElementById('hud-ones-found');
         const hudBadgeEl = document.getElementById('hud-numberling-badge');
         const hudZoneBadgeEl = document.getElementById('hud-zone-badge');
         const equationPillEl = document.getElementById('equation-pill');
@@ -2408,7 +2616,7 @@
                     </div>
                 `;
             }).join('');
-            zonesRemainingTotalEl.textContent = totalLeft;
+            zonesRemainingTotalEl.textContent = totalLeft.toLocaleString();
         }
 
         // Toggle collapse on Zone Tracker
@@ -2422,6 +2630,9 @@
         function updateHUD(count) {
             hudCountEl.textContent = count;
             hudBadgeEl.textContent = count;
+            if (hudOnesFoundEl) {
+                hudOnesFoundEl.textContent = totalOnesCollected.toLocaleString();
+            }
 
             const rem = count % 10;
             const bgColor = count === 100 ? '#ef2323' : (rem === 0 ? '#ef2323' : NB_HEX_CSS[rem]);
@@ -2445,22 +2656,22 @@
             }
 
             if (count === 1) {
-                equationPillEl.textContent = '1 = One! Search all 6 lands for 99 hiding Ones!';
+                equationPillEl.textContent = '1 = One! Find 99 of the 1,999 hiding Ones to make 100!';
             } else if (count < 10) {
                 const names = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
-                equationPillEl.textContent = `${count - 1} + 1 = ${count} (${names[count]}!)`;
+                equationPillEl.textContent = `${count - 1} + 1 = ${count} (${names[count]}! • ${100 - count} more for 100)`;
             } else if (count === 10) {
-                equationPillEl.textContent = '9 + 1 = 10! Ten Again! 🎉';
+                equationPillEl.textContent = '9 + 1 = 10! Ten Again! 🎉 (90 more for 100)';
             } else if (count < 100) {
                 const tens = Math.floor(count / 10) * 10;
                 const ones = count % 10;
                 if (ones === 0) {
-                    equationPillEl.textContent = `${count - 1} + 1 = ${count}! Another Ten! 🌟`;
+                    equationPillEl.textContent = `${count - 1} + 1 = ${count}! Another Ten! 🌟 (${100 - count} more for 100)`;
                 } else {
-                    equationPillEl.textContent = `${tens} + ${ones} = ${count}!`;
+                    equationPillEl.textContent = `${tens} + ${ones} = ${count}! (${100 - count} more for 100)`;
                 }
             } else {
-                equationPillEl.textContent = '99 + 1 = 100! TEN TENS = ONE HUNDRED! 🏆';
+                equationPillEl.textContent = `I AM 100! 🏆 (${totalOnesCollected.toLocaleString()} / 1,999 Ones Found!)`;
             }
         }
 
@@ -2596,7 +2807,7 @@
             let nearestOne = null;
             for (let h of hidingOnes) {
                 if (!h.collected) {
-                    const d = Math.hypot(h.baseX - player.pos.x, h.baseZ - player.pos.z) + Math.abs(h.baseY - player.pos.y) * 1.4;
+                    const d = Math.hypot(h.baseX - player.pos.x, h.baseZ - player.pos.z) + Math.abs(h.baseY - player.pos.y) * 1.6;
                     if (d < nearestDist) {
                         nearestDist = d;
                         nearestOne = h;
@@ -2606,28 +2817,28 @@
 
             if (!nearestOne) return;
 
-            pulseCooldown = 3.5;
-            pulseSparkleTimer = 3.2;
+            pulseCooldown = 18.0;
+            pulseSparkleTimer = 1.4;
 
             let heatLevel = 0;
             let msg = '';
             let pillColor = 'bg-sky-600/95 border-sky-300';
 
-            if (nearestDist < 16) {
+            if (nearestDist < 6) {
                 heatLevel = 3;
-                msg = `🔥 SCORCHING HOT! Right next to you (${nearestOne.baseY > player.pos.y + 2 ? 'look UP!' : nearestOne.baseY < player.pos.y - 2 ? 'look BELOW!' : 'check behind cover!'})`;
+                msg = `🔥 SCORCHING HOT! Someone is hiding right inside nearby cover!`;
                 pillColor = 'bg-red-600/95 border-yellow-300';
-            } else if (nearestDist < 38) {
+            } else if (nearestDist < 16) {
                 heatLevel = 2;
-                msg = `♨️ VERY WARM! Giggling within ${Math.round(nearestDist)}m in ${nearestOne.zone.name}!`;
+                msg = `♨️ WARM! Faint whisper within ${Math.round(nearestDist)}m...`;
                 pillColor = 'bg-orange-500/95 border-amber-200';
-            } else if (nearestDist < 75) {
+            } else if (nearestDist < 40) {
                 heatLevel = 1;
-                msg = `🌤️ WARM! Faint giggle ~${Math.round(nearestDist)}m away (${nearestOne.zone.name})`;
+                msg = `🌤️ COOL! Very quiet nearby (~${Math.round(nearestDist)}m away)`;
                 pillColor = 'bg-amber-500/95 border-amber-200';
             } else {
                 heatLevel = 0;
-                msg = `❄️ COLD! Nearest One is ~${Math.round(nearestDist)}m away in ${nearestOne.zone.name}`;
+                msg = `❄️ FREEZING! No Ones anywhere near this spot...`;
                 pillColor = 'bg-sky-700/95 border-sky-300';
             }
 
@@ -2647,11 +2858,13 @@
         function restartGame() {
             victoryModalEl.classList.add('hidden');
             pulsePillEl.classList.add('hidden');
+            totalOnesCollected = 0;
+            hasCelebrated100 = false;
             player.pos.set(0, 0, 8);
             player.vel.set(0, 0, 0);
             player.rotationY = 0;
             player.rebuildMesh(1);
-            spawnAll99HidingOnes();
+            spawnAll1999HidingOnes();
             updateHUD(1);
             pulseCooldown = 0;
             pulseSparkleTimer = 0;
@@ -2673,7 +2886,7 @@
         // --- 10. INITIALIZE & MAIN ANIMATION LOOP ---
         initHundredGrid();
         const player = new PlayerNumberblock();
-        spawnAll99HidingOnes();
+        spawnAll1999HidingOnes();
         updateHUD(1);
 
         let lastTime = performance.now();
@@ -2721,90 +2934,100 @@
             // Update Radar Cooldowns
             if (pulseCooldown > 0) {
                 pulseCooldown = Math.max(0, pulseCooldown - dt);
-                btnHint.disabled = true;
-                radarBtnLabel.textContent = `Pulse (${pulseCooldown.toFixed(1)}s)`;
-            } else {
-                btnHint.disabled = false;
-                radarBtnLabel.textContent = 'Giggle Pulse';
+                btnHint.disabled = pulseCooldown > 0;
+                radarBtnLabel.textContent = pulseCooldown > 0 ? `Radar (${pulseCooldown.toFixed(1)}s)` : 'Giggle Pulse';
             }
-
             if (pulseSparkleTimer > 0) {
                 pulseSparkleTimer = Math.max(0, pulseSparkleTimer - dt);
             }
             if (giggleSoundCooldown > 0) {
                 giggleSoundCooldown = Math.max(0, giggleSoundCooldown - dt);
             }
+            // Spatial Hash Query around player (extreme stealth hide & seek radius!)
+            const collectRadius = Math.max(0.95, Math.min(1.55, player.visualWidth * 0.24 + 0.55));
+            const pCellX = Math.floor(player.pos.x / SPATIAL_CELL_SIZE);
+            const pCellZ = Math.floor(player.pos.z / SPATIAL_CELL_SIZE);
+            const searchRangeCells = 2;
+            let matricesUpdated = false;
 
-            // Update 99 Hiding Ones (Subtle from afar, playful when close!)
-            const collectRadius = Math.max(1.45, Math.min(2.6, player.visualWidth * 0.4 + 0.85));
+            for (let cx = pCellX - searchRangeCells; cx <= pCellX + searchRangeCells; cx++) {
+                for (let cz = pCellZ - searchRangeCells; cz <= pCellZ + searchRangeCells; cz++) {
+                    const bucket = spatialBuckets.get(`${cx},${cz}`);
+                    if (!bucket) continue;
 
-            for (let i = 0; i < hidingOnes.length; i++) {
-                const h = hidingOnes[i];
-                if (h.collected) continue;
+                    for (let b = 0; b < bucket.length; b++) {
+                        const h = bucket[b];
+                        if (h.collected) continue;
 
-                const dx = player.pos.x - h.baseX;
-                const dy = player.pos.y - h.baseY;
-                const dz = player.pos.z - h.baseZ;
-                const horizDist = Math.hypot(dx, dz);
-                const fullDist = Math.hypot(horizDist, dy);
+                        const dx = player.pos.x - h.baseX;
+                        const dy = player.pos.y - h.baseY;
+                        const dz = player.pos.z - h.baseZ;
+                        const horizDist = Math.hypot(dx, dz);
+                        const fullDist = Math.hypot(horizDist, dy);
 
-                // Subtle peek/wiggle at a distance; excited hopping only when player gets within 15m
-                if (fullDist < 15) {
-                    h.group.position.y = h.baseY + Math.abs(Math.sin(time * 5.5 + h.phase)) * 0.25;
-                    h.group.rotation.y = Math.atan2(dx, dz);
-                    h.armL.rotation.z = 0.55 + Math.sin(time * 11) * 0.4;
-                    h.armR.rotation.z = -0.55 - Math.sin(time * 11) * 0.4;
-                    // Fade in Numberling sprite only when within 13m so they don't give away hiding spots from far away
-                    h.spriteMat.opacity = Math.max(0, Math.min(1, (13 - fullDist) / 5));
+                        // Ones stay completely frozen, silent, and hide their Numberling until you practically touch them!
+                        const isSpotted = fullDist < 2.8;
+                        const showNumberling = fullDist < 2.1;
+                        const showSparkle = pulseSparkleTimer > 0 && fullDist < 10;
 
-                    // Faint proximity giggle audio cue when within 12m!
-                    if (fullDist < 12 && giggleSoundCooldown <= 0) {
-                        giggleSoundCooldown = 3.8;
-                        sfx.playGiggle();
+                        if (isSpotted || showSparkle) {
+                            const hopY = isSpotted
+                                ? h.baseY + Math.abs(Math.sin(time * 7 + h.phase)) * 0.1
+                                : h.baseY;
+                            const rotY = isSpotted ? Math.atan2(dx, dz) : h.baseRotY;
+
+                            updateSingleOneMatrices(h.idx, h.baseX, hopY, h.baseZ, rotY, showNumberling, showSparkle, time);
+                            matricesUpdated = true;
+
+                            if (fullDist < 2.5 && giggleSoundCooldown <= 0) {
+                                giggleSoundCooldown = 14.0;
+                                sfx.playGiggle();
+                            }
+                        }
+
+                        // Collection Check!
+                        if (horizDist < collectRadius && Math.abs(dy) < 1.65) {
+                            h.collected = true;
+                            hideOneInstance(h.idx);
+                            matricesUpdated = true;
+
+                            totalOnesCollected++;
+                            h.zone.found++;
+                            renderZoneTracker();
+
+                            const nextCount = Math.min(100, player.count + 1);
+                            if (player.count < 100) {
+                                player.rebuildMesh(nextCount);
+                            } else {
+                                player.bounceAnim = 0.7;
+                            }
+                            updateHUD(nextCount);
+                            sfx.playCollect(player.count < 100 ? nextCount : ((totalOnesCollected % 10) + 1));
+                            spawnCollectParticles(new THREE.Vector3(h.baseX, h.baseY, h.baseZ), 0xef2323, nextCount % 10 === 0 ? 32 : 16);
+
+                            if (h.zone.found === h.zone.total) {
+                                sfx.playZoneClear();
+                                spawnFloatingPlusOne(player.pos, nextCount, `${h.zone.icon} ${h.zone.name} 100% Cleared!`);
+                            } else if (player.count === 100 && hasCelebrated100) {
+                                spawnFloatingPlusOne(player.pos, 100, `+1 (${totalOnesCollected.toLocaleString()}/1,999)!`);
+                            } else {
+                                spawnFloatingPlusOne(player.pos, nextCount);
+                            }
+
+                            if (nextCount === 100 && !hasCelebrated100) {
+                                hasCelebrated100 = true;
+                                spawn100Fireworks(player.pos);
+                                setTimeout(() => {
+                                    victoryModalEl.classList.remove('hidden');
+                                }, 900);
+                            }
+                        }
                     }
-                } else {
-                    // Shy hiding posture (barely peeking)
-                    h.group.position.y = h.baseY + Math.abs(Math.sin(time * 1.8 + h.phase)) * 0.05;
-                    h.group.rotation.y = Math.sin(time * 0.9 + h.phase) * 0.35;
-                    h.spriteMat.opacity = 0;
                 }
+            }
 
-                // Medium-range sparkle ring during Giggle Pulse (only within 32m so players still have to explore!)
-                if (pulseSparkleTimer > 0 && fullDist < 32) {
-                    h.sparkleRing.material.opacity = 0.55 + Math.sin(time * 12) * 0.25;
-                    h.sparkleRing.scale.setScalar(1 + Math.sin(time * 8) * 0.2);
-                } else {
-                    h.sparkleRing.material.opacity = 0;
-                }
-
-                // Collection Check!
-                if (horizDist < collectRadius && Math.abs(dy) < 2.2 && player.count < 100) {
-                    h.collected = true;
-                    scene.remove(h.group);
-
-                    h.zone.found++;
-                    renderZoneTracker();
-
-                    const nextCount = player.count + 1;
-                    player.rebuildMesh(nextCount);
-                    updateHUD(nextCount);
-                    sfx.playCollect(nextCount);
-                    spawnCollectParticles(h.group.position, 0xef2323, nextCount % 10 === 0 ? 32 : 18);
-
-                    if (h.zone.found === h.zone.total) {
-                        sfx.playZoneClear();
-                        spawnFloatingPlusOne(player.pos, nextCount, `${h.zone.icon} ${h.zone.name} 100% Cleared!`);
-                    } else {
-                        spawnFloatingPlusOne(player.pos, nextCount);
-                    }
-
-                    if (nextCount === 100) {
-                        spawn100Fireworks(player.pos);
-                        setTimeout(() => {
-                            victoryModalEl.classList.remove('hidden');
-                        }, 900);
-                    }
-                }
+            if (matricesUpdated) {
+                markOneInstancesDirty();
             }
 
             // Ongoing fireworks at 100
