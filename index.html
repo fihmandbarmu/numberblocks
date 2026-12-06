@@ -394,6 +394,19 @@
             10: 0xffffff // White with red borders
         };
 
+        // Pastel decade colors matching the official 1-100 Numberblocks chart
+        const DECADE_PALETTE = {
+            10: { main: 0xffffff, border: 0xef2323, accent: 0xef2323 }, // 10s: White + Red border
+            20: { main: 0xfdba74, border: 0xea580c, accent: 0xf97316 }, // 20s: Apricot Orange
+            30: { main: 0xfef08a, border: 0xca8a04, accent: 0xeab308 }, // 30s: Pastel Yellow
+            40: { main: 0x86efac, border: 0x16a34a, accent: 0x22c55e }, // 40s: Pastel Green
+            50: { main: 0x7dd3fc, border: 0x0284c7, accent: 0x0ea5e9 }, // 50s: Pastel Sky Blue
+            60: { main: 0xc084fc, border: 0x7e22ce, accent: 0x9333ea }, // 60s: Pastel Purple
+            70: { main: 0xfef08a, border: 0x6366f1, accent: 0xef2323, rainbowCols: [0xfca5a5, 0xfdba74, 0xfef08a, 0x86efac, 0x7dd3fc, 0xa5b4fc, 0xd8b4fe] }, // 70s: Pastel Rainbow columns
+            80: { main: 0xf9a8d4, border: 0xdb2777, accent: 0xec4899 }, // 80s: Pastel Pink
+            90: { main: 0xd1d5db, border: 0x4b5563, accent: 0x6b7280 }  // 90s: Three-tone Pastel Grey
+        };
+
         const NB_HEX_CSS = {
             1: '#ef2323',
             2: '#ff7b00',
@@ -438,7 +451,10 @@
         }
 
         // Authentic embossed Numberblock stud + rounded bevel look on every cube
-        function createNumberBlockCube(fillColor, hasRedBorder = false, size = 1.0) {
+        function createNumberBlockCube(fillColor, borderOrRed = false, size = 1.0) {
+            const borderColor = borderOrRed === true ? 0xef2323 : (typeof borderOrRed === 'number' ? borderOrRed : null);
+            const hasTrim = borderColor !== null;
+
             const group = new THREE.Group();
             const geom = new THREE.BoxGeometry(size * 0.96, size * 0.96, size * 0.96);
             const mat = new THREE.MeshStandardMaterial({
@@ -451,7 +467,7 @@
             mesh.receiveShadow = true;
             group.add(mesh);
 
-            // Top & side embossed Numberblock studs (gives the tactile toy-block look from the show)
+            // Top embossed Numberblock stud
             const studMat = new THREE.MeshStandardMaterial({
                 color: fillColor,
                 roughness: 0.22,
@@ -467,7 +483,7 @@
 
             const studRim = new THREE.Mesh(
                 new THREE.TorusGeometry(size * 0.25, size * 0.018, 8, 24),
-                new THREE.MeshBasicMaterial({ color: hasRedBorder ? 0xef2323 : 0x0f172a })
+                new THREE.MeshBasicMaterial({ color: hasTrim ? borderColor : 0x0f172a })
             );
             studRim.rotation.x = Math.PI / 2;
             studRim.position.y = size * 0.54;
@@ -475,27 +491,27 @@
 
             const edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(size * 0.97, size * 0.97, size * 0.97));
             const lineMat = new THREE.LineBasicMaterial({
-                color: hasRedBorder ? 0xef2323 : 0x0f172a,
+                color: hasTrim ? borderColor : 0x0f172a,
                 transparent: true,
-                opacity: hasRedBorder ? 1.0 : 0.45
+                opacity: hasTrim ? 0.95 : 0.42
             });
             group.add(new THREE.LineSegments(edges, lineMat));
 
-            if (hasRedBorder) {
-                const trimMat = new THREE.MeshStandardMaterial({ color: 0xef2323, roughness: 0.28 });
-                const barThickness = size * 0.095;
-                const barLen = size * 0.99;
+            if (hasTrim) {
+                const trimMat = new THREE.MeshStandardMaterial({ color: borderColor, roughness: 0.28 });
+                const barThickness = size * 0.075;
+                const barLen = size * 0.985;
                 const hBarGeom = new THREE.BoxGeometry(barLen, barThickness, barLen);
                 const topBar = new THREE.Mesh(hBarGeom, trimMat);
-                topBar.position.y = size * 0.445;
+                topBar.position.y = size * 0.455;
                 const botBar = new THREE.Mesh(hBarGeom, trimMat);
-                botBar.position.y = -size * 0.445;
+                botBar.position.y = -size * 0.455;
 
                 const vBarGeom = new THREE.BoxGeometry(barThickness, barLen, barLen);
                 const leftBar = new THREE.Mesh(vBarGeom, trimMat);
-                leftBar.position.x = -size * 0.445;
+                leftBar.position.x = -size * 0.455;
                 const rightBar = new THREE.Mesh(vBarGeom, trimMat);
-                rightBar.position.x = size * 0.445;
+                rightBar.position.x = size * 0.455;
 
                 group.add(topBar, botBar, leftBar, rightBar);
             }
@@ -553,46 +569,50 @@
                 );
             }
 
-            if (count === 1) {
-                // Iconic single center eye for Numberblock One
-                const oneEye = makeEye(0.21, 0xb91c1c);
-                oneEye.position.set(0, 0.12, 0);
+            if (count === 1 || count === 100) {
+                // Iconic single big center eye for Numberblock One & 100 (matching the red 10x10 with One's big eye!)
+                const is100 = count === 100;
+                const oneEye = makeEye(is100 ? 0.34 : 0.21, 0x991b1b);
+                oneEye.position.set(0, is100 ? 0.22 : 0.12, 0);
                 faceGroup.add(oneEye);
-            } else if (count === 2) {
-                // Numberblock Two's purple-rimmed glasses!
-                const leftEye = makeEye(0.15, 0x7e22ce);
+            } else if (count === 2 || count === 12 || count === 20 || count === 22) {
+                // Purple/Orange-rimmed glasses for Two, Twelve, Twenty & Twenty-Two
+                const rimCol = (count === 20 || count === 22) ? 0xea580c : 0x7e22ce;
+                const leftEye = makeEye(0.15, rimCol);
                 leftEye.position.set(-0.2, 0.12, 0);
-                const rightEye = makeEye(0.15, 0x7e22ce);
+                const rightEye = makeEye(0.15, rimCol);
                 rightEye.position.set(0.2, 0.12, 0);
                 const bridge = new THREE.Mesh(
                     new THREE.BoxGeometry(0.14, 0.05, 0.04),
-                    new THREE.MeshBasicMaterial({ color: 0x7e22ce })
+                    new THREE.MeshBasicMaterial({ color: rimCol })
                 );
                 bridge.position.set(0, 0.14, 0.01);
                 faceGroup.add(leftEye, rightEye, bridge);
-            } else if (count === 4) {
-                // Four's square eyebrows
-                const leftEye = makeEye(0.16, 0x15803d);
-                leftEye.position.set(-0.24, 0.12, 0);
-                const rightEye = makeEye(0.16, 0x15803d);
-                rightEye.position.set(0.24, 0.12, 0);
-                const browGeom = new THREE.BoxGeometry(0.32, 0.08, 0.05);
-                const browMat = new THREE.MeshBasicMaterial({ color: 0x14532d });
+            } else if (count === 4 || count === 14 || count === 40 || count === 44) {
+                // Square eyebrows for Four, Fourteen, Forty & Forty-Four
+                const browCol = count >= 40 ? 0x15803d : 0x14532d;
+                const leftEye = makeEye(0.16, 0x16a34a);
+                leftEye.position.set(-0.22, 0.12, 0);
+                const rightEye = makeEye(0.16, 0x16a34a);
+                rightEye.position.set(0.22, 0.12, 0);
+                const browGeom = new THREE.BoxGeometry(0.30, 0.08, 0.05);
+                const browMat = new THREE.MeshBasicMaterial({ color: browCol });
                 const bL = new THREE.Mesh(browGeom, browMat);
-                bL.position.set(-0.24, 0.33, 0.01);
+                bL.position.set(-0.22, 0.33, 0.01);
                 const bR = new THREE.Mesh(browGeom, browMat);
-                bR.position.set(0.24, 0.33, 0.01);
+                bR.position.set(0.22, 0.33, 0.01);
                 faceGroup.add(leftEye, rightEye, bL, bR);
-            } else if (count === 5) {
-                // Five's big blue star around her right eye
-                const leftEye = makeEye(0.15, 0x0284c7);
+            } else if (count === 5 || count === 15 || count === 25 || count === 50 || count === 55) {
+                // Five's signature star eye (shared by 15, 25, 50, 55!)
+                const starCol = count === 25 ? 0xea580c : 0x0284c7;
+                const leftEye = makeEye(0.15, starCol);
                 leftEye.position.set(-0.2, 0.12, 0);
-                const star = makeStarRim(0.25, 0x0284c7);
+                const star = makeStarRim(0.25, starCol);
                 star.position.set(0.2, 0.12, -0.01);
                 const rightEye = makeEye(0.14);
                 rightEye.position.set(0.2, 0.12, 0.02);
                 faceGroup.add(leftEye, star, rightEye);
-            } else if (count === 8) {
+            } else if (count === 8 || count === 18 || count === 80 || count === 88) {
                 // Octoblock pink hero mask
                 const mask = new THREE.Mesh(
                     new THREE.BoxGeometry(0.88, 0.32, 0.03),
@@ -604,19 +624,85 @@
                 const rightEye = makeEye(0.15);
                 rightEye.position.set(0.22, 0.12, 0.02);
                 faceGroup.add(mask, leftEye, rightEye);
-            } else if (count === 10 || count === 100) {
-                // Ten & One Hundred's iconic red star eyes
-                const starL = makeStarRim(count === 100 ? 0.34 : 0.25, 0xef2323);
-                starL.position.set(count === 100 ? -0.35 : -0.22, 0.14, -0.01);
-                const eyeL = makeEye(count === 100 ? 0.18 : 0.14);
-                eyeL.position.set(count === 100 ? -0.35 : -0.22, 0.14, 0.02);
-
-                const starR = makeStarRim(count === 100 ? 0.34 : 0.25, 0xef2323);
-                starR.position.set(count === 100 ? 0.35 : 0.22, 0.14, -0.01);
-                const eyeR = makeEye(count === 100 ? 0.18 : 0.14);
-                eyeR.position.set(count === 100 ? 0.35 : 0.22, 0.14, 0.02);
-
+            } else if (count === 10) {
+                // Ten's red star eyes
+                const starL = makeStarRim(0.25, 0xef2323);
+                starL.position.set(-0.22, 0.14, -0.01);
+                const eyeL = makeEye(0.14);
+                eyeL.position.set(-0.22, 0.14, 0.02);
+                const starR = makeStarRim(0.25, 0xef2323);
+                starR.position.set(0.22, 0.14, -0.01);
+                const eyeR = makeEye(0.14);
+                eyeR.position.set(0.22, 0.14, 0.02);
                 faceGroup.add(starL, eyeL, starR, eyeR);
+            } else if (count === 21) {
+                // Number Explorer 21's magnifying-glass eye & explorer hat
+                const leftEye = makeEye(0.15, 0x78350f);
+                leftEye.position.set(-0.2, 0.12, 0);
+                const rightEye = makeEye(0.21, 0x92400e);
+                rightEye.position.set(0.21, 0.13, 0.01);
+                faceGroup.add(leftEye, rightEye);
+            } else if (count === 30 || count === 60 || count === 90) {
+                // Three-inspired 3-point crown / juggling look
+                const leftEye = makeEye(0.15, 0xef2323);
+                leftEye.position.set(-0.2, 0.12, 0);
+                const rightEye = makeEye(0.15, 0xef2323);
+                rightEye.position.set(0.2, 0.12, 0);
+                faceGroup.add(leftEye, rightEye);
+            } else if (count === 36 || count === 56) {
+                // Super-array / hero mask look
+                const mask = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.84, 0.28, 0.03),
+                    new THREE.MeshBasicMaterial({ color: count === 36 ? 0xdb2777 : 0x1e1b4b })
+                );
+                mask.position.set(0, 0.12, 0);
+                const leftEye = makeEye(0.14);
+                leftEye.position.set(-0.2, 0.12, 0.02);
+                const rightEye = makeEye(0.14);
+                rightEye.position.set(0.2, 0.12, 0.02);
+                faceGroup.add(mask, leftEye, rightEye);
+            } else if (count === 11) {
+                // Eleven's red football eyes
+                const leftEye = makeEye(0.15, 0xef2323);
+                leftEye.position.set(-0.19, 0.12, 0);
+                const rightEye = makeEye(0.15, 0xef2323);
+                rightEye.position.set(0.19, 0.12, 0);
+                faceGroup.add(leftEye, rightEye);
+            } else if (count === 13) {
+                // Unlucky Thirteen's startled eyes
+                const leftEye = makeEye(0.17, 0xca8a04);
+                leftEye.position.set(-0.2, 0.13, 0);
+                const rightEye = makeEye(0.14, 0xca8a04);
+                rightEye.position.set(0.2, 0.11, 0);
+                faceGroup.add(leftEye, rightEye);
+            } else if (count === 14) {
+                // Extreme Fourteen's green eyebrows & helmet look
+                const leftEye = makeEye(0.15, 0x16a34a);
+                leftEye.position.set(-0.2, 0.12, 0);
+                const rightEye = makeEye(0.15, 0x16a34a);
+                rightEye.position.set(0.2, 0.12, 0);
+                faceGroup.add(leftEye, rightEye);
+            } else if (count === 16 || count === 49 || count === 64 || count === 81) {
+                // Square-club center window eyes
+                const leftEye = makeEye(0.16, 0x111827);
+                leftEye.position.set(-0.21, 0.12, 0);
+                const rightEye = makeEye(0.16, 0x111827);
+                rightEye.position.set(0.21, 0.12, 0);
+                faceGroup.add(leftEye, rightEye);
+            } else if (count === 17 || count === 27 || count === 37 || count === 47 || count === 57 || count === 67 || count === 77 || count === 87 || count === 97) {
+                // Seven-inspired rainbow rimmed eyes
+                const leftEye = makeEye(0.15, 0xef2323);
+                leftEye.position.set(-0.2, 0.12, 0);
+                const rightEye = makeEye(0.15, 0x29b6f6);
+                rightEye.position.set(0.2, 0.12, 0);
+                faceGroup.add(leftEye, rightEye);
+            } else if (count === 19 || count === 29 || count === 39 || count === 59 || count === 69 || count === 79 || count === 89 || count === 99) {
+                // Crazy Shapes (Nines family) quirky eyes
+                const leftEye = makeEye(0.16, 0x4b5563);
+                leftEye.position.set(-0.2, 0.13, 0);
+                const rightEye = makeEye(0.13, 0x4b5563);
+                rightEye.position.set(0.2, 0.10, 0);
+                faceGroup.add(leftEye, rightEye);
             } else {
                 const leftEye = makeEye(0.15);
                 leftEye.position.set(-0.2, 0.12, 0);
@@ -627,8 +713,8 @@
 
             // Happy smile
             const mouthShape = new THREE.Shape();
-            const mw = count === 100 ? 0.34 : 0.22;
-            const mh = count === 100 ? 0.20 : 0.14;
+            const mw = count === 100 ? 0.38 : 0.22;
+            const mh = count === 100 ? 0.22 : 0.14;
             mouthShape.moveTo(-mw, 0);
             mouthShape.lineTo(mw, 0);
             mouthShape.absarc(0, 0, mw, 0, Math.PI, true);
@@ -636,10 +722,10 @@
                 new THREE.ExtrudeGeometry(mouthShape, { depth: 0.03, bevelEnabled: false }),
                 mouthMat
             );
-            mouth.position.set(0, count === 100 ? -0.16 : -0.10, 0.01);
+            mouth.position.set(0, count === 100 ? -0.22 : -0.10, 0.01);
 
             const tongue = new THREE.Mesh(new THREE.CircleGeometry(mw * 0.55, 16, 0, Math.PI), tongueMat);
-            tongue.position.set(0, (count === 100 ? -0.16 : -0.10) - mh * 0.65, 0.045);
+            tongue.position.set(0, (count === 100 ? -0.22 : -0.10) - mh * 0.65, 0.045);
 
             faceGroup.add(mouth, tongue);
             return faceGroup;
@@ -1243,119 +1329,595 @@
                 this.numberlingSprite.material.needsUpdate = true;
 
                 const legHeight = 0.42;
-                const blockSize = count === 100 ? 0.72 : (count >= 20 ? 0.85 : 1.0);
+                const blockSize = count === 100 ? 0.72 : (count >= 60 ? 0.68 : (count >= 20 ? 0.78 : 1.0));
                 const blocks = [];
+                let customFaceY = null;
+                let customFaceZ = null;
+
+                const getUnitPositions = (n) => {
+                    const list = [];
+                    if (n === 1) {
+                        list.push({ cx: 0, cy: 0, col: NB_COLORS[1] });
+                    } else if (n === 2) {
+                        for (let r = 0; r < 2; r++) list.push({ cx: 0, cy: r, col: NB_COLORS[2] });
+                    } else if (n === 3) {
+                        for (let r = 0; r < 3; r++) list.push({ cx: 0, cy: r, col: NB_COLORS[3] });
+                    } else if (n === 4) {
+                        for (let r = 0; r < 2; r++) {
+                            for (let c = 0; c < 2; c++) list.push({ cx: c, cy: r, col: NB_COLORS[4] });
+                        }
+                    } else if (n === 5) {
+                        for (let r = 0; r < 5; r++) list.push({ cx: 0, cy: r, col: NB_COLORS[5] });
+                    } else if (n === 6) {
+                        for (let r = 0; r < 3; r++) {
+                            for (let c = 0; c < 2; c++) list.push({ cx: c, cy: r, col: NB_COLORS[6] });
+                        }
+                    } else if (n === 7) {
+                        for (let r = 0; r < 7; r++) list.push({ cx: 0, cy: r, col: NB_COLORS[7][r] });
+                    } else if (n === 8) {
+                        for (let r = 0; r < 4; r++) {
+                            for (let c = 0; c < 2; c++) list.push({ cx: c, cy: r, col: NB_COLORS[8] });
+                        }
+                    } else if (n === 9) {
+                        for (let r = 0; r < 3; r++) {
+                            for (let c = 0; c < 3; c++) list.push({ cx: c, cy: r, col: NB_COLORS[9][c] });
+                        }
+                    }
+                    return list;
+                };
+
+                // Helper to push an array of {cx, cy, cz, col, border} centered horizontally
+                const pushCenteredLayout = (cells) => {
+                    const minC = Math.min(...cells.map(c => c.cx));
+                    const maxC = Math.max(...cells.map(c => c.cx));
+                    const maxR = Math.max(...cells.map(c => c.cy));
+                    const maxZ = Math.max(...cells.map(c => c.cz || 0));
+                    const midC = (minC + maxC) / 2;
+                    cells.forEach(c => {
+                        blocks.push({
+                            x: (c.cx - midC) * blockSize,
+                            y: legHeight + (c.cy + 0.5) * blockSize,
+                            z: (c.cz || 0) * blockSize,
+                            color: c.col,
+                            redBorder: c.border ?? false
+                        });
+                    });
+                    this.visualWidth = (maxC - minC + 1) * blockSize;
+                    this.visualHeight = (maxR + 1) * blockSize + legHeight;
+                    customFaceZ = (maxZ + 0.51) * blockSize;
+                };
+
+                const stepSquadNums = [15, 21, 28, 36, 45, 55, 66, 78, 91];
+                const squareLayouts = { 16: 4, 25: 5, 49: 7, 64: 8, 81: 9 };
+                const diamondLayouts = {
+                    61: [1, 3, 5, 7, 9, 11, 9, 7, 5, 3, 1],
+                    85: [1, 3, 5, 7, 9, 11, 13, 11, 9, 7, 5, 3, 1]
+                };
 
                 if (count === 100) {
-                    // Giant 10x10 Hundred Square
+                    // Iconic solid red 10x10 Hundred Square with darker red borders (bottom-right of chart!)
                     for (let row = 0; row < 10; row++) {
                         for (let col = 0; col < 10; col++) {
                             blocks.push({
                                 x: (col - 4.5) * blockSize,
                                 y: legHeight + (row + 0.5) * blockSize,
                                 z: 0,
-                                color: 0xffffff,
-                                redBorder: true
+                                color: 0xef2323,
+                                redBorder: 0x991b1b
                             });
                         }
                     }
                     this.visualWidth = 10 * blockSize;
                     this.visualHeight = 10 * blockSize + legHeight;
+                } else if (count < 10) {
+                    const units = getUnitPositions(count);
+                    pushCenteredLayout(units.map(u => ({ cx: u.cx, cy: u.cy, col: u.col, border: false })));
+                } else if (count === 10) {
+                    // Classic 2x5 white Ten with red borders
+                    const cells = [];
+                    for (let r = 0; r < 5; r++) {
+                        for (let c = 0; c < 2; c++) {
+                            cells.push({ cx: c, cy: r, col: 0xffffff, border: 0xef2323 });
+                        }
+                    }
+                    pushCenteredLayout(cells);
+                } else if (count === 11) {
+                    // Eleven: 2x5 white-red Ten + 1 red block perched on top right
+                    const cells = [];
+                    for (let r = 0; r < 5; r++) {
+                        for (let c = 0; c < 2; c++) cells.push({ cx: c, cy: r, col: 0xffffff, border: 0xef2323 });
+                    }
+                    cells.push({ cx: 1, cy: 5, col: 0xef2323, border: 0x991b1b });
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 1.2 * blockSize;
+                } else if (count === 12) {
+                    // Super-rectangle 3x4 Twelve!
+                    const cells = [];
+                    for (let r = 0; r < 4; r++) {
+                        for (let c = 0; c < 3; c++) {
+                            cells.push({ cx: c, cy: r, col: 0xffffff, border: 0xef2323 });
+                        }
+                    }
+                    pushCenteredLayout(cells);
+                } else if (count === 13) {
+                    // Thirteen: 2x5 white-red Ten + 3 yellow L-shape perched top-right
+                    const cells = [];
+                    for (let r = 0; r < 5; r++) {
+                        for (let c = 0; c < 2; c++) cells.push({ cx: c, cy: r, col: 0xffffff, border: 0xef2323 });
+                    }
+                    cells.push({ cx: 1, cy: 5, col: 0xffd500, border: 0xca8a04 });
+                    cells.push({ cx: 2, cy: 5, col: 0xffd500, border: 0xca8a04 });
+                    cells.push({ cx: 2, cy: 4, col: 0xffd500, border: 0xca8a04 });
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 1.2 * blockSize;
+                } else if (count === 14) {
+                    // Fourteen: 2x7 tall stack (5 white-red rows + 2 green rows on top)
+                    const cells = [];
+                    for (let r = 0; r < 5; r++) {
+                        for (let c = 0; c < 2; c++) cells.push({ cx: c, cy: r, col: 0xffffff, border: 0xef2323 });
+                    }
+                    for (let r = 5; r < 7; r++) {
+                        for (let c = 0; c < 2; c++) cells.push({ cx: c, cy: r, col: 0x22c55e, border: 0x15803d });
+                    }
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 1.2 * blockSize;
+                } else if (count === 18) {
+                    // Super-rectangle 3x6 Eighteen with magenta outer columns!
+                    const cells = [];
+                    for (let r = 0; r < 6; r++) {
+                        for (let c = 0; c < 3; c++) {
+                            const isEdge = c === 0 || c === 2;
+                            cells.push({ cx: c, cy: r, col: isEdge ? 0xf472b6 : 0xffffff, border: isEdge ? 0xdb2777 : 0xef2323 });
+                        }
+                    }
+                    pushCenteredLayout(cells);
+                } else if (count === 19) {
+                    // Nineteen: 1x10 white-red column + 1x9 three-tone grey column!
+                    const cells = [];
+                    for (let r = 0; r < 10; r++) cells.push({ cx: 0, cy: r, col: 0xffffff, border: 0xef2323 });
+                    for (let r = 0; r < 9; r++) cells.push({ cx: 1, cy: r, col: NB_COLORS[9][Math.floor(r / 3)], border: 0x4b5563 });
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 1.2 * blockSize;
+                } else if (count === 23) {
+                    // Twenty-Three: 2x10 apricot columns + 3 yellow L-block at bottom-right
+                    const cells = [];
+                    for (let r = 0; r < 10; r++) {
+                        for (let c = 0; c < 2; c++) cells.push({ cx: c, cy: r, col: 0xfdba74, border: 0xea580c });
+                    }
+                    cells.push({ cx: 2, cy: 0, col: 0xffd500, border: 0xca8a04 });
+                    cells.push({ cx: 2, cy: 1, col: 0xffd500, border: 0xca8a04 });
+                    cells.push({ cx: 3, cy: 0, col: 0xffd500, border: 0xca8a04 });
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 1.2 * blockSize;
+                } else if (count === 26) {
+                    // Twenty-Six: 4x6 apricot + 2 purple base blocks
+                    const cells = [];
+                    for (let c = 0; c < 4; c++) cells.push({ cx: c, cy: 0, col: 0x6b21a8, border: 0x4c1d95 });
+                    for (let r = 1; r <= 6; r++) {
+                        for (let c = 0; c < 4; c++) {
+                            if (r === 6 && (c === 0 || c === 3)) continue;
+                            cells.push({ cx: c, cy: r, col: 0xfdba74, border: 0xea580c });
+                        }
+                    }
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 3.6 * blockSize;
+                } else if (count === 27) {
+                    // Iconic 3x3x3 3D Cube Twenty-Seven!
+                    const cells = [];
+                    for (let r = 0; r < 3; r++) {
+                        for (let c = 0; c < 3; c++) {
+                            for (let d = -1; d <= 1; d++) {
+                                cells.push({ cx: c, cy: r, cz: d, col: 0xfdba74, border: 0xea580c });
+                            }
+                        }
+                    }
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 1.5 * blockSize;
+                } else if (count === 29) {
+                    // Twenty-Nine: 2x10 apricot + 9 three-tone grey column
+                    const cells = [];
+                    for (let r = 0; r < 10; r++) {
+                        for (let c = 0; c < 2; c++) cells.push({ cx: c, cy: r, col: 0xfdba74, border: 0xea580c });
+                    }
+                    for (let r = 0; r < 9; r++) cells.push({ cx: 2, cy: r, col: NB_COLORS[9][Math.floor(r / 3)], border: 0x4b5563 });
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 1.2 * blockSize;
+                } else if (count === 31) {
+                    // Thirty-One: 6x5 yellow array + 1 red block sticking out right
+                    const cells = [];
+                    for (let r = 0; r < 5; r++) {
+                        for (let c = 0; c < 6; c++) cells.push({ cx: c, cy: r, col: 0xfef08a, border: 0xca8a04 });
+                    }
+                    cells.push({ cx: 6, cy: 2, col: 0xef2323, border: 0x991b1b });
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 2.5 * blockSize;
+                } else if (count === 33) {
+                    // Thirty-Three: 3x11 yellow with 3x10 base + 3 on top
+                    const cells = [];
+                    for (let r = 0; r < 11; r++) {
+                        for (let c = 0; c < 3; c++) cells.push({ cx: c, cy: r, col: 0xfef08a, border: 0xca8a04 });
+                    }
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 4.5 * blockSize;
+                } else if (count === 34) {
+                    // Thirty-Four: 3x10 yellow + 4 green base
+                    const cells = [];
+                    for (let c = 0; c < 4; c++) cells.push({ cx: c, cy: 0, col: 0x22c55e, border: 0x15803d });
+                    for (let r = 1; r <= 10; r++) {
+                        for (let c = 0; c < 3; c++) cells.push({ cx: c, cy: r, col: 0xfef08a, border: 0xca8a04 });
+                    }
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 2.2 * blockSize;
+                } else if (count === 35) {
+                    // Thirty-Five: 5x7 yellow array!
+                    const cells = [];
+                    for (let r = 0; r < 7; r++) {
+                        for (let c = 0; c < 5; c++) cells.push({ cx: c, cy: r, col: 0xfef08a, border: 0xca8a04 });
+                    }
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 2.0 * blockSize;
+                } else if (count === 38) {
+                    // Thirty-Eight: 3x10 yellow + 8 pink top crown
+                    const cells = [];
+                    for (let r = 0; r < 10; r++) {
+                        for (let c = 0; c < 3; c++) cells.push({ cx: c, cy: r, col: 0xfef08a, border: 0xca8a04 });
+                    }
+                    for (let r = 10; r < 12; r++) {
+                        for (let c = 0; c < 4; c++) cells.push({ cx: c, cy: r, col: 0xec4899, border: 0xbe185d });
+                    }
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 5.2 * blockSize;
+                } else if (count === 44) {
+                    // Forty-Four: 4x11 pastel green super-rectangle!
+                    const cells = [];
+                    for (let r = 0; r < 11; r++) {
+                        for (let c = 0; c < 4; c++) cells.push({ cx: c, cy: r, col: 0x86efac, border: 0x16a34a });
+                    }
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 1.5 * blockSize;
+                } else if (count === 46) {
+                    // Forty-Six: 4x10 green + 6 purple base
+                    const cells = [];
+                    for (let c = 0; c < 6; c++) cells.push({ cx: c, cy: 0, col: 0x7e22ce, border: 0x4c1d95 });
+                    for (let r = 1; r <= 10; r++) {
+                        for (let c = 1; c <= 4; c++) cells.push({ cx: c, cy: r, col: 0x86efac, border: 0x16a34a });
+                    }
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 4.5 * blockSize;
+                } else if (count === 48) {
+                    // Forty-Eight: 6x8 super-rectangle (4 green cols + 1 white-red + 1 pink)!
+                    const cells = [];
+                    for (let r = 0; r < 8; r++) {
+                        for (let c = 0; c < 6; c++) {
+                            const col = c < 4 ? 0x86efac : (c === 4 ? 0xffffff : 0xec4899);
+                            const border = c < 4 ? 0x16a34a : (c === 4 ? 0xef2323 : 0xbe185d);
+                            cells.push({ cx: c, cy: r, col, border });
+                        }
+                    }
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 3.5 * blockSize;
+                } else if (count === 52) {
+                    // Fifty-Two: 4x13 tall sky-blue super-rectangle!
+                    const cells = [];
+                    for (let r = 0; r < 13; r++) {
+                        for (let c = 0; c < 4; c++) cells.push({ cx: c, cy: r, col: 0x7dd3fc, border: 0x0284c7 });
+                    }
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 8.5 * blockSize;
+                } else if (count === 54) {
+                    // Fifty-Four: 6x9 sky-blue super-rectangle!
+                    const cells = [];
+                    for (let r = 0; r < 9; r++) {
+                        for (let c = 0; c < 6; c++) cells.push({ cx: c, cy: r, col: 0x7dd3fc, border: 0x0284c7 });
+                    }
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 3.0 * blockSize;
+                } else if (count === 56) {
+                    // Fifty-Six: 7x8 sky-blue super-rectangle with purple top-right corner!
+                    const cells = [];
+                    for (let r = 0; r < 8; r++) {
+                        for (let c = 0; c < 7; c++) {
+                            const isCorner = r >= 6 && c >= 5;
+                            cells.push({ cx: c, cy: r, col: isCorner ? 0x7e22ce : 0x7dd3fc, border: isCorner ? 0x4c1d95 : 0x0284c7 });
+                        }
+                    }
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 4.5 * blockSize;
+                } else if (count === 58) {
+                    // Fifty-Eight: 5x10 sky-blue + 8 pink base row!
+                    const cells = [];
+                    for (let c = 0; c < 8; c++) cells.push({ cx: c, cy: 0, col: 0xec4899, border: 0xbe185d });
+                    for (let r = 1; r <= 10; r++) {
+                        for (let c = 1; c <= 5; c++) cells.push({ cx: c, cy: r, col: 0x7dd3fc, border: 0x0284c7 });
+                    }
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 2.2 * blockSize;
+                } else if (count === 62) {
+                    // Sixty-Two: 6x10 purple + 2 orange shoulder blocks!
+                    const cells = [];
+                    for (let r = 0; r < 10; r++) {
+                        for (let c = 0; c < 6; c++) cells.push({ cx: c, cy: r, col: 0xc084fc, border: 0x7e22ce });
+                    }
+                    cells.push({ cx: 2, cy: 10, col: 0xff7b00, border: 0xea580c });
+                    cells.push({ cx: 3, cy: 10, col: 0xff7b00, border: 0xea580c });
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 3.0 * blockSize;
+                } else if (count === 63) {
+                    // Sixty-Three: 7x9 purple super-rectangle!
+                    const cells = [];
+                    for (let r = 0; r < 9; r++) {
+                        for (let c = 0; c < 7; c++) cells.push({ cx: c, cy: r, col: 0xc084fc, border: 0x7e22ce });
+                    }
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 5.2 * blockSize;
+                } else if (count === 65) {
+                    // Sixty-Five: 5x13 tall purple super-rectangle!
+                    const cells = [];
+                    for (let r = 0; r < 13; r++) {
+                        for (let c = 0; c < 5; c++) cells.push({ cx: c, cy: r, col: 0xc084fc, border: 0x7e22ce });
+                    }
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 1.5 * blockSize;
+                } else if (count === 68) {
+                    // Sixty-Eight: 4x17 tall purple + pink top crown!
+                    const cells = [];
+                    for (let r = 0; r < 15; r++) {
+                        for (let c = 0; c < 4; c++) cells.push({ cx: c, cy: r, col: 0xc084fc, border: 0x7e22ce });
+                    }
+                    for (let r = 15; r < 17; r++) {
+                        for (let c = 0; c < 4; c++) cells.push({ cx: c, cy: r, col: 0xec4899, border: 0xbe185d });
+                    }
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 1.5 * blockSize;
+                } else if (count === 72) {
+                    // Seventy-Two: 8x9 pastel rainbow super-rectangle!
+                    const pal = DECADE_PALETTE[70];
+                    const cells = [];
+                    for (let r = 0; r < 9; r++) {
+                        for (let c = 0; c < 8; c++) {
+                            cells.push({ cx: c, cy: r, col: pal.rainbowCols[c % 7], border: pal.border });
+                        }
+                    }
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 5.5 * blockSize;
+                } else if (count === 74) {
+                    // Seventy-Four: Stepped rainbow + green crown!
+                    const pal = DECADE_PALETTE[70];
+                    const cells = [];
+                    for (let r = 0; r < 10; r++) {
+                        for (let c = 0; c < 7; c++) cells.push({ cx: c, cy: r, col: pal.rainbowCols[c % 7], border: pal.border });
+                    }
+                    for (let c = 1; c <= 4; c++) cells.push({ cx: c, cy: 10, col: 0x22c55e, border: 0x15803d });
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 5.0 * blockSize;
+                } else if (count === 75) {
+                    // Seventy-Five: L-shaped 70 rainbow + 5 sky-blue wing!
+                    const pal = DECADE_PALETTE[70];
+                    const cells = [];
+                    for (let r = 0; r < 10; r++) {
+                        for (let c = 0; c < 5; c++) cells.push({ cx: c, cy: r, col: pal.rainbowCols[c % 7], border: pal.border });
+                    }
+                    for (let r = 0; r < 5; r++) {
+                        for (let c = 5; c < 10; c++) cells.push({ cx: c, cy: r, col: 0x38bdf8, border: 0x0284c7 });
+                    }
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 5.2 * blockSize;
+                } else if (count === 76) {
+                    // Seventy-Six: 4x19 tall rainbow + purple column!
+                    const pal = DECADE_PALETTE[70];
+                    const cells = [];
+                    for (let r = 0; r < 19; r++) {
+                        for (let c = 0; c < 4; c++) cells.push({ cx: c, cy: r, col: pal.rainbowCols[(r + c) % 7], border: pal.border });
+                    }
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 1.5 * blockSize;
+                } else if (count === 84) {
+                    // Eighty-Four: 7x12 pastel pink super-rectangle!
+                    const cells = [];
+                    for (let r = 0; r < 12; r++) {
+                        for (let c = 0; c < 7; c++) cells.push({ cx: c, cy: r, col: 0xf9a8d4, border: 0xdb2777 });
+                    }
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 3.0 * blockSize;
+                } else if (count === 88) {
+                    // Eighty-Eight: 8x11 pastel pink super-rectangle!
+                    const cells = [];
+                    for (let r = 0; r < 11; r++) {
+                        for (let c = 0; c < 8; c++) cells.push({ cx: c, cy: r, col: 0xf9a8d4, border: 0xdb2777 });
+                    }
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 3.5 * blockSize;
+                } else if (count === 92) {
+                    // Ninety-Two: 4x23 tall grey super-column!
+                    const greys = [0xe5e7eb, 0xd1d5db, 0x9ca3af];
+                    const cells = [];
+                    for (let r = 0; r < 23; r++) {
+                        for (let c = 0; c < 4; c++) cells.push({ cx: c, cy: r, col: greys[Math.floor(r / 8) % 3], border: 0x4b5563 });
+                    }
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 1.5 * blockSize;
+                } else if (count === 94) {
+                    // Ninety-Four: 9x10 three-tone grey + 4 green top bar!
+                    const greys = [0xe5e7eb, 0xd1d5db, 0x9ca3af];
+                    const cells = [];
+                    for (let r = 0; r < 10; r++) {
+                        for (let c = 0; c < 9; c++) cells.push({ cx: c, cy: r, col: greys[Math.floor(r / 4) % 3], border: 0x4b5563 });
+                    }
+                    for (let c = 2; c <= 5; c++) cells.push({ cx: c, cy: 10, col: 0x22c55e, border: 0x15803d });
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 7.5 * blockSize;
+                } else if (count === 95) {
+                    // Ninety-Five: 9x10 three-tone grey + 5 sky-blue top bar!
+                    const greys = [0xe5e7eb, 0xd1d5db, 0x9ca3af];
+                    const cells = [];
+                    for (let r = 0; r < 10; r++) {
+                        for (let c = 0; c < 9; c++) cells.push({ cx: c, cy: r, col: greys[Math.floor(r / 4) % 3], border: 0x4b5563 });
+                    }
+                    for (let c = 0; c < 5; c++) cells.push({ cx: c, cy: 10, col: 0x38bdf8, border: 0x0284c7 });
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 3.0 * blockSize;
+                } else if (count === 96) {
+                    // Ninety-Six: 8x12 three-tone grey super-rectangle with purple corner!
+                    const greys = [0xe5e7eb, 0xd1d5db, 0x9ca3af];
+                    const cells = [];
+                    for (let r = 0; r < 12; r++) {
+                        for (let c = 0; c < 8; c++) {
+                            const isPurple = r >= 10 && c >= 5;
+                            cells.push({ cx: c, cy: r, col: isPurple ? 0x7e22ce : greys[Math.floor(r / 4) % 3], border: 0x4b5563 });
+                        }
+                    }
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 1.5 * blockSize;
+                } else if (count === 98) {
+                    // Ninety-Eight: 7x14 three-tone grey super-rectangle with pink/yellow top!
+                    const greys = [0xe5e7eb, 0xd1d5db, 0x9ca3af];
+                    const cells = [];
+                    for (let r = 0; r < 14; r++) {
+                        for (let c = 0; c < 7; c++) {
+                            const col = r === 13 ? 0xec4899 : (r === 12 ? 0xfef08a : greys[Math.floor(r / 4) % 3]);
+                            cells.push({ cx: c, cy: r, col, border: 0x4b5563 });
+                        }
+                    }
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 1.5 * blockSize;
+                } else if (squareLayouts[count]) {
+                    // Authentic NxN Square Numberblocks (16, 25, 49, 64, 81)
+                    const side = squareLayouts[count];
+                    const decade = Math.floor(count / 10) * 10;
+                    const pal = DECADE_PALETTE[decade];
+                    const cells = [];
+                    for (let r = 0; r < side; r++) {
+                        for (let c = 0; c < side; c++) {
+                            const isBottomAccent = (count === 16 || count === 25) && r === 0;
+                            const isCenterWindow = (count === 49 || count === 64 || count === 81) &&
+                                Math.abs(c - (side - 1) / 2) <= 1.1 && Math.abs(r - (side - 1) / 2) <= 1.1;
+                            cells.push({
+                                cx: c,
+                                cy: r,
+                                col: isBottomAccent ? (count === 16 ? 0x6b21a8 : 0x38bdf8) : (isCenterWindow ? 0x9ca3af : pal.main),
+                                border: pal.border
+                            });
+                        }
+                    }
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + (side * 0.45) * blockSize;
+                } else if (diamondLayouts[count]) {
+                    // Symmetrical Diamond arrays for 61 & 85!
+                    const rows = diamondLayouts[count];
+                    const decade = Math.floor(count / 10) * 10;
+                    const pal = DECADE_PALETTE[decade];
+                    const cells = [];
+                    rows.forEach((width, r) => {
+                        const startC = -(width - 1) / 2;
+                        for (let i = 0; i < width; i++) {
+                            cells.push({ cx: startC + i, cy: r, col: pal.main, border: pal.border });
+                        }
+                    });
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + (rows.length * 0.5) * blockSize;
+                } else if (stepSquadNums.includes(count)) {
+                    // Authentic Step Squad staircases (15, 21, 28, 36, 45, 55, 66, 78, 91)!
+                    const steps = stepSquadNums.indexOf(count) + 5; // 5..13 steps
+                    const decade = Math.floor(count / 10) * 10;
+                    const pal = DECADE_PALETTE[decade];
+                    const cells = [];
+                    for (let c = 0; c < steps; c++) {
+                        const colHeight = c + 1;
+                        for (let r = 0; r < colHeight; r++) {
+                            const col = pal.rainbowCols ? pal.rainbowCols[c % 7] : pal.main;
+                            cells.push({ cx: c, cy: r, col, border: pal.border });
+                        }
+                    }
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 1.5 * blockSize;
+                } else if (count === 17) {
+                    // Artist Seventeen (10 white-red + 7 rainbow palette)
+                    const cells = [];
+                    for (let r = 0; r < 5; r++) {
+                        for (let c = 0; c < 2; c++) cells.push({ cx: c, cy: r, col: 0xffffff, border: 0xef2323 });
+                    }
+                    for (let r = 0; r < 7; r++) {
+                        cells.push({ cx: 2, cy: r, col: NB_COLORS[7][r], border: false });
+                    }
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 1.6 * blockSize;
+                } else if (count === 24) {
+                    // Super-rectangle 4x6 Twenty-Four with green center stripe!
+                    const cells = [];
+                    for (let r = 0; r < 6; r++) {
+                        for (let c = 0; c < 4; c++) {
+                            const isMid = (c === 1 || c === 2) && r >= 1 && r <= 4;
+                            cells.push({ cx: c, cy: r, col: isMid ? 0x86efac : 0xfdba74, border: 0xea580c });
+                        }
+                    }
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 3.0 * blockSize;
+                } else if (count === 32) {
+                    // 4x8 Thirty-Two!
+                    const cells = [];
+                    for (let r = 0; r < 8; r++) {
+                        for (let c = 0; c < 4; c++) {
+                            cells.push({ cx: c, cy: r, col: 0xfef08a, border: 0xca8a04 });
+                        }
+                    }
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 3.5 * blockSize;
+                } else if (count === 42) {
+                    // 6x7 Forty-Two with brown explorer coat!
+                    const cells = [];
+                    for (let r = 0; r < 7; r++) {
+                        for (let c = 0; c < 6; c++) {
+                            const isCoat = r < 5;
+                            cells.push({ cx: c, cy: r, col: isCoat ? 0x78350f : 0x86efac, border: 0x16a34a });
+                        }
+                    }
+                    pushCenteredLayout(cells);
+                    customFaceY = legHeight + 5.3 * blockSize;
                 } else {
+                    // General Tens + Ones layout using exact pastel decade colors from the chart!
                     const tens = Math.floor(count / 10);
                     const ones = count % 10;
+                    const decade = tens * 10;
+                    const pal = DECADE_PALETTE[decade] || DECADE_PALETTE[10];
 
-                    const getUnitPositions = (n) => {
-                        const list = [];
-                        if (n === 1) {
-                            list.push({ cx: 0, cy: 0, col: NB_COLORS[1] });
-                        } else if (n === 2) {
-                            for (let r = 0; r < 2; r++) list.push({ cx: 0, cy: r, col: NB_COLORS[2] });
-                        } else if (n === 3) {
-                            for (let r = 0; r < 3; r++) list.push({ cx: 0, cy: r, col: NB_COLORS[3] });
-                        } else if (n === 4) {
-                            for (let r = 0; r < 2; r++) {
-                                for (let c = 0; c < 2; c++) list.push({ cx: c, cy: r, col: NB_COLORS[4] });
-                            }
-                        } else if (n === 5) {
-                            for (let r = 0; r < 5; r++) list.push({ cx: 0, cy: r, col: NB_COLORS[5] });
-                        } else if (n === 6) {
-                            for (let r = 0; r < 3; r++) {
-                                for (let c = 0; c < 2; c++) list.push({ cx: c, cy: r, col: NB_COLORS[6] });
-                            }
-                        } else if (n === 7) {
-                            for (let r = 0; r < 7; r++) list.push({ cx: 0, cy: r, col: NB_COLORS[7][r] });
-                        } else if (n === 8) {
-                            for (let r = 0; r < 4; r++) {
-                                for (let c = 0; c < 2; c++) list.push({ cx: c, cy: r, col: NB_COLORS[8] });
-                            }
-                        } else if (n === 9) {
-                            for (let r = 0; r < 3; r++) {
-                                for (let c = 0; c < 3; c++) list.push({ cx: c, cy: r, col: NB_COLORS[9][c] });
-                            }
-                        }
-                        return list;
-                    };
+                    // Compact grid width for large tens (e.g., 40=4x10, 50=5x10, 60=6x10, 70=7x10, 80=8x10, 90=9x10)
+                    const tenCols = tens;
+                    const unitList = ones > 0 ? getUnitPositions(ones) : [];
+                    const unitCols = ones > 0 ? Math.max(...unitList.map(u => u.cx)) + 1 : 0;
+                    const totalCols = tenCols + unitCols;
+                    const startX = -((totalCols - 1) * blockSize) / 2;
 
-                    if (tens === 0) {
-                        const units = getUnitPositions(ones);
-                        const maxCol = Math.max(...units.map(u => u.cx));
-                        const maxRow = Math.max(...units.map(u => u.cy));
-                        units.forEach(u => {
+                    for (let t = 0; t < tenCols; t++) {
+                        for (let r = 0; r < 10; r++) {
+                            let col = pal.main;
+                            if (pal.rainbowCols) {
+                                col = pal.rainbowCols[t % 7];
+                            } else if (decade === 90) {
+                                const greys = [0xe5e7eb, 0xd1d5db, 0x9ca3af];
+                                col = greys[Math.floor(r / 4) % 3];
+                            }
                             blocks.push({
-                                x: (u.cx - maxCol / 2) * blockSize,
-                                y: legHeight + (u.cy + 0.5) * blockSize,
+                                x: startX + t * blockSize,
+                                y: legHeight + (r + 0.5) * blockSize,
                                 z: 0,
-                                color: u.col,
-                                redBorder: false
+                                color: col,
+                                redBorder: pal.border
                             });
-                        });
-                        this.visualWidth = (maxCol + 1) * blockSize;
-                        this.visualHeight = (maxRow + 1) * blockSize + legHeight;
-                    } else if (count === 10) {
-                        for (let r = 0; r < 5; r++) {
-                            for (let c = 0; c < 2; c++) {
-                                blocks.push({
-                                    x: (c - 0.5) * blockSize,
-                                    y: legHeight + (r + 0.5) * blockSize,
-                                    z: 0,
-                                    color: 0xffffff,
-                                    redBorder: true
-                                });
-                            }
                         }
-                        this.visualWidth = 2 * blockSize;
-                        this.visualHeight = 5 * blockSize + legHeight;
-                    } else {
-                        const unitList = ones > 0 ? getUnitPositions(ones) : [];
-                        const unitCols = ones > 0 ? Math.max(...unitList.map(u => u.cx)) + 1 : 0;
-                        const totalCols = tens + unitCols;
-                        const startX = -((totalCols - 1) * blockSize) / 2;
-
-                        for (let t = 0; t < tens; t++) {
-                            for (let r = 0; r < 10; r++) {
-                                blocks.push({
-                                    x: startX + t * blockSize,
-                                    y: legHeight + (r + 0.5) * blockSize,
-                                    z: 0,
-                                    color: 0xffffff,
-                                    redBorder: true
-                                });
-                            }
-                        }
-                        unitList.forEach(u => {
-                            blocks.push({
-                                x: startX + (tens + u.cx) * blockSize,
-                                y: legHeight + (u.cy + 0.5) * blockSize,
-                                z: 0,
-                                color: u.col,
-                                redBorder: false
-                            });
-                        });
-
-                        this.visualWidth = totalCols * blockSize;
-                        this.visualHeight = 10 * blockSize + legHeight;
                     }
+
+                    unitList.forEach(u => {
+                        blocks.push({
+                            x: startX + (tenCols + u.cx) * blockSize,
+                            y: legHeight + (u.cy + 0.5) * blockSize,
+                            z: 0,
+                            color: u.col,
+                            redBorder: false
+                        });
+                    });
+
+                    this.visualWidth = totalCols * blockSize;
+                    this.visualHeight = 10 * blockSize + legHeight;
                 }
 
                 blocks.forEach(b => {
@@ -1365,7 +1927,7 @@
                 });
 
                 // Signature Numberblock Accessories
-                if (count === 3) {
+                if (count === 3 || count === 30) {
                     const btnMat = new THREE.MeshStandardMaterial({ color: 0xef2323 });
                     for (let i = 0; i < 3; i++) {
                         const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.08, 16), btnMat);
@@ -1374,43 +1936,55 @@
                         this.bodyContainer.add(btn);
                     }
                 } else if (count === 6) {
-                    // Dice-pip dots motif on Six's blocks!
                     const pipMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-                    for (let r = 0; r < 3; r++) {
-                        for (let c = 0; c < 2; c++) {
-                            const pip = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.05, 14), pipMat);
-                            pip.rotation.x = Math.PI / 2;
-                            pip.position.set((c - 0.5) * blockSize, legHeight + (r + 0.5) * blockSize, blockSize * 0.49);
-                            this.bodyContainer.add(pip);
-                        }
-                    }
-                } else if (count === 7) {
+                } else if (count === 7 || count === 70 || count === 17 || count === 27 || count === 37 || count === 47 || count === 57 || count === 67 || count === 77 || count === 87 || count === 97) {
                     NB_COLORS[7].forEach((c, idx) => {
                         const tuft = new THREE.Mesh(
                             new THREE.SphereGeometry(0.16, 10, 10),
                             new THREE.MeshStandardMaterial({ color: c })
                         );
-                        tuft.position.set((idx - 3) * 0.13, this.visualHeight + 0.08, 0);
+                        tuft.position.set((idx - 3) * 0.15, this.visualHeight + 0.08, 0);
                         this.bodyContainer.add(tuft);
                     });
+                } else if (count === 20 || count === 21 || count === 39 || count === 52 || count === 67 || count === 87) {
+                    // Signature bowler/explorer hat on 20, 21, 39, 52, 67 & 87!
+                    const hatMat = new THREE.MeshStandardMaterial({ color: (count === 21 || count === 39 || count === 87) ? 0x78350f : (count === 52 ? 0x1e293b : 0x581c87) });
+                    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.08, 16), hatMat);
+                    brim.position.set(0, this.visualHeight + 0.04, 0);
+                    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.30, 0.34, 16), hatMat);
+                    crown.position.set(0, this.visualHeight + 0.22, 0);
+                    this.bodyContainer.add(brim, crown);
+                } else if (count === 14) {
+                    // Fourteen's green skater helmet!
+                    const helmet = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.56, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+                        new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.3 })
+                    );
+                    helmet.position.set(0, this.visualHeight - 0.04, 0);
+                    this.bodyContainer.add(helmet);
                 }
 
                 // Expressive Face
                 const face = createNumberblockFace(count);
-                let faceY = this.visualHeight - blockSize * 0.65;
-                if (count === 1) faceY = legHeight + blockSize * 0.5;
-                else if (count === 6) faceY = legHeight + blockSize * 2.45;
-                else if (count === 100) faceY = legHeight + blockSize * 6.5;
-                else if (count > 10) faceY = legHeight + blockSize * 7.2;
+                let faceY = customFaceY !== null ? customFaceY : (this.visualHeight - blockSize * 0.65);
+                if (customFaceY === null) {
+                    if (count === 1) faceY = legHeight + blockSize * 0.5;
+                    else if (count === 6) faceY = legHeight + blockSize * 2.45;
+                    else if (count === 100) faceY = legHeight + blockSize * 5.2;
+                    else if (count >= 20) faceY = legHeight + blockSize * 3.2;
+                    else if (count > 10) faceY = legHeight + blockSize * 6.5;
+                }
 
-                const faceScale = count === 100 ? 2.4 : (count >= 10 ? 1.35 : 1.0);
+                const faceScale = count === 100 ? 2.6 : (count >= 20 ? 1.45 : (count >= 10 ? 1.25 : 1.0));
                 face.scale.set(faceScale, faceScale, 1);
-                face.position.set(0, faceY, blockSize * 0.51);
+                face.position.set(0, faceY, customFaceZ !== null ? customFaceZ : blockSize * 0.51);
                 this.bodyContainer.add(face);
 
                 // Limbs
                 const rem = count % 10;
-                const limbColor = (count === 100 || rem === 0) ? 0xef2323 : (Array.isArray(NB_COLORS[rem]) ? 0xef2323 : NB_COLORS[rem]);
+                const decade = Math.floor(count / 10) * 10;
+                const pal = DECADE_PALETTE[decade];
+                const limbColor = count === 100 ? 0xef2323 : (rem === 0 && pal ? pal.accent : (Array.isArray(NB_COLORS[rem]) ? 0xef2323 : NB_COLORS[rem]));
                 const limbMat = new THREE.MeshStandardMaterial({ color: limbColor, roughness: 0.4 });
 
                 const legGeom = new THREE.CylinderGeometry(0.11, 0.13, legHeight, 10);
