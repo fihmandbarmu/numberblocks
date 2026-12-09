@@ -59,7 +59,6 @@
             position: absolute;
             pointer-events: none;
             font-weight: 700;
-            color: #ff2e2e;
             text-shadow: 0 3px 0 #ffffff, 0 -2px 0 #ffffff, 2px 0 0 #ffffff, -2px 0 0 #ffffff, 0 5px 10px rgba(0,0,0,0.25);
             animation: floatUpFade 0.95s ease-out forwards;
             z-index: 40;
@@ -82,7 +81,7 @@
     <!-- Main 3D Canvas -->
     <canvas id="game-canvas"></canvas>
 
-    <!-- Floating "+1!" Effects Container -->
+    <!-- Floating "+1!" / "-3!" Effects Container -->
     <div id="floating-effects" class="fixed inset-0 pointer-events-none overflow-hidden z-30"></div>
 
     <!-- Top HUD -->
@@ -104,8 +103,9 @@
                         <span id="hud-count" class="text-red-500">1</span>
                         <span class="text-slate-400 text-base sm:text-2xl">/ 1,999</span>
                     </div>
-                    <div class="text-[11px] sm:text-xs font-bold text-slate-600 mt-0.5">
-                        Ones Found: <span id="hud-ones-found" class="text-red-500">0</span> / 1,999
+                    <div class="text-[11px] sm:text-xs font-bold text-slate-600 mt-0.5 flex flex-wrap gap-x-2">
+                        <span>Ones Found: <span id="hud-ones-found" class="text-red-500">0</span> / 1,999</span>
+                        <span>• Runaways: <span id="hud-runaways-count" class="text-amber-600">0</span></span>
                     </div>
                 </div>
             </div>
@@ -113,7 +113,7 @@
             <!-- Equation & Proximity Pulse Pill -->
             <div class="flex flex-wrap gap-1.5">
                 <div id="equation-pill" class="bg-amber-300/95 border-2 border-amber-500 text-amber-950 font-bold text-xs sm:text-sm px-3.5 py-1 rounded-2xl shadow-md">
-                    1 = One! Find all 1,999 hiding Ones across the 3456×3458 world to celebrate!
+                    1 = One! Bump into obstacles = lose 3 (or stay if under 3) &amp; Ones run away!
                 </div>
                 <div id="pulse-pill" class="hidden bg-indigo-600/95 border-2 border-indigo-300 text-white font-bold text-xs sm:text-sm px-3.5 py-1 rounded-2xl shadow-md">
                     📡 Listening...
@@ -140,8 +140,12 @@
                 <div id="hundred-grid" class="grid grid-cols-10 gap-[2px] w-24 h-24 bg-slate-200 p-1 rounded-lg border border-slate-300"></div>
             </div>
 
-            <!-- Action Buttons (Giggle Pulse, Sound, Reset) -->
+            <!-- Action Buttons (Map, Giggle Pulse, Sound, Reset) -->
             <div class="flex flex-col gap-1.5">
+                <button id="btn-map" title="World Map (Press M)" class="numberblock-btn bg-emerald-500 hover:bg-emerald-400 text-white border-b-4 border-emerald-700 font-bold px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-2xl shadow-lg flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
+                    <span class="text-base sm:text-lg">🌍</span>
+                    <span>Map (M)</span>
+                </button>
                 <button id="btn-hint" title="Giggle Pulse Radar (Press H)" class="numberblock-btn bg-yellow-400 hover:bg-yellow-300 text-yellow-950 border-b-4 border-yellow-600 font-bold px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-2xl shadow-lg flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
                     <span class="text-base sm:text-lg">📡</span>
                     <span id="radar-btn-label">Giggle Pulse</span>
@@ -173,7 +177,7 @@
             <span>•</span>
             <span>⬆️ <kbd class="bg-slate-200 px-1.5 py-0.5 rounded">Space</kbd> Triple Jump (×3)</span>
             <span>•</span>
-            <span>🎥 Drag / <kbd class="bg-slate-200 px-1.5 py-0.5 rounded">Q</kbd><kbd class="bg-slate-200 px-1.5 py-0.5 rounded">E</kbd> / Scroll Zoom</span>
+            <span>🌍 <kbd class="bg-slate-200 px-1.5 py-0.5 rounded">M</kbd> World Map</span>
             <span>•</span>
             <span>📡 <kbd class="bg-slate-200 px-1.5 py-0.5 rounded">H</kbd> Pulse</span>
         </div>
@@ -188,6 +192,49 @@
                 <span>JUMP</span>
                 <span id="jump-dots" class="text-xs tracking-widest text-emerald-100">●●●</span>
             </button>
+        </div>
+    </div>
+
+    <!-- World Map Overlay (Toggle with M) -->
+    <div id="map-modal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 z-50">
+        <div class="bg-white rounded-[2rem] max-w-4xl w-full p-4 sm:p-6 border-8 border-emerald-500 shadow-2xl animate-pop flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 flex items-center gap-2">
+                        <span>🌍 World Map</span>
+                        <span class="text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                            3456 × 3458
+                        </span>
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-500">Press <kbd class="bg-slate-200 px-1.5 py-0.5 rounded text-slate-700">M</kbd> or click Close to resume.</p>
+                </div>
+                <button id="btn-close-map" class="numberblock-btn px-4 py-2 rounded-2xl bg-red-500 hover:bg-red-400 text-white font-bold border-b-4 border-red-700 cursor-pointer">
+                    ✕ Close
+                </button>
+            </div>
+
+            <div class="relative w-full aspect-[3456/3458] max-h-[65vh] mx-auto rounded-2xl overflow-hidden border-4 border-slate-300 bg-sky-100 shadow-inner">
+                <canvas id="world-map-canvas" width="900" height="900" class="w-full h-full object-contain block"></canvas>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold text-slate-700 bg-slate-100 px-4 py-2.5 rounded-2xl">
+                <div class="flex items-center gap-2">
+                    <span class="inline-block w-3.5 h-3.5 rounded-full bg-red-600 border-2 border-white shadow"></span>
+                    <span>You (Numberblock)</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="inline-block w-3 h-3 rounded-full bg-rose-500"></span>
+                    <span>Hiding Ones</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="inline-block w-3.5 h-3.5 rounded-full bg-amber-400 border-2 border-amber-700"></span>
+                    <span>Runaway Ones (Chase &amp; Catch!)</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="inline-block w-3 h-3 rounded-sm bg-slate-700"></span>
+                    <span>Bump Obstacles (-3)</span>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -207,17 +254,17 @@
                 <span class="w-8 h-8 rounded-lg bg-white border-2 border-red-500 text-red-600 font-bold flex items-center justify-center shadow">10</span>
             </div>
             <h1 class="text-3xl sm:text-4xl font-bold text-slate-800 mb-2">
-                Numberblocks 3D:<br><span class="text-red-500">1,999 Ones Hide & Seek!</span>
+                Numberblocks 3D:<br><span class="text-red-500">1,999 Ones Hide &amp; Seek!</span>
             </h1>
             <p class="text-slate-600 text-sm sm:text-base mb-4 leading-relaxed">
-                <strong>1,999 ultra-sneaky <span class="text-red-500">Numberblock Ones</span></strong> are buried deep across <strong>6 huge lands</strong> in a <strong>3456×3458</strong> world! Hunt down all <strong>1,999 Ones</strong> to trigger the grand celebration!
+                <strong>1,999 ultra-sneaky <span class="text-red-500">Numberblock Ones</span></strong> hide across <strong>6 huge lands</strong> in a <strong>3456×3458</strong> world! Bump into obstacles to lose <strong>3</strong> (if under <strong>3</strong>, you stay!) and the remaining Ones <strong>run away</strong>—catch them before they escape! Press <strong>M</strong> anytime for the <strong>World Map</strong>.
             </p>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-bold text-slate-700 bg-slate-100 p-3 rounded-2xl mb-5 text-left">
                 <div>🌻 Sunny Meadow</div>
                 <div>🌲 Whispering Forest</div>
                 <div>🌿 Emerald Hedge Maze</div>
                 <div>🏰 Block Fortress</div>
-                <div>💧 Crystal Pond & Falls</div>
+                <div>💧 Crystal Pond &amp; Falls</div>
                 <div>🌈 Rainbow Canyon</div>
             </div>
             <button id="btn-start" class="numberblock-btn w-full py-4 rounded-2xl bg-red-500 hover:bg-red-400 text-white font-bold text-2xl border-b-6 border-red-700 shadow-xl cursor-pointer">
@@ -303,9 +350,14 @@
 
             playGiggle() {
                 if (this.muted) return;
-                // Cute high-pitched Numberblock One "hee-hee!" double chirp
                 this.playTone(784, 'sine', 0.09, 0, 0.08);
                 this.playTone(987.77, 'sine', 0.11, 0.09, 0.09);
+            }
+
+            playBump() {
+                if (this.muted) return;
+                this.playTone(150, 'sawtooth', 0.18, 0, 0.18);
+                this.playTone(105, 'square', 0.22, 0.05, 0.14);
             }
 
             playCollect(newCount) {
@@ -358,7 +410,6 @@
                 const now = this.ctx.currentTime;
                 const osc = this.ctx.createOscillator();
                 const gain = this.ctx.createGain();
-                // Rising pitch for 1st, 2nd, and 3rd Triple Jump!
                 const startFreq = jumpStage === 1 ? 210 : (jumpStage === 2 ? 290 : 390);
                 const endFreq = jumpStage === 1 ? 460 : (jumpStage === 2 ? 620 : 880);
                 osc.type = jumpStage === 3 ? 'triangle' : 'sine';
@@ -374,7 +425,6 @@
 
             playPulse(heatLevel) {
                 if (this.muted) return;
-                // Higher pitch and faster double-ping when warmer!
                 const base = 360 + heatLevel * 120;
                 this.playTone(base, 'sine', 0.18, 0, 0.18);
                 this.playTone(base * 1.25, 'sine', 0.24, 0.12, 0.18);
@@ -385,29 +435,28 @@
 
         // --- 2. AUTHENTIC NUMBERBLOCKS COLORS & FACIAL FEATURES ---
         const NB_COLORS = {
-            1: 0xef2323, // Red
-            2: 0xff7b00, // Orange
-            3: 0xffd500, // Yellow
-            4: 0x22c55e, // Green
-            5: 0x29b6f6, // Sky Blue
-            6: 0x7e22ce, // Indigo/Purple
-            7: [0xef2323, 0xff7b00, 0xffd500, 0x22c55e, 0x29b6f6, 0x4f46e5, 0xa855f7], // Rainbow bottom-to-top
-            8: 0xec4899, // Octoblock Pink/Magenta
-            9: [0xd1d5db, 0x9ca3af, 0x6b7280], // 3 Shades of Grey
-            10: 0xffffff // White with red borders
+            1: 0xef2323,
+            2: 0xff7b00,
+            3: 0xffd500,
+            4: 0x22c55e,
+            5: 0x29b6f6,
+            6: 0x7e22ce,
+            7: [0xef2323, 0xff7b00, 0xffd500, 0x22c55e, 0x29b6f6, 0x4f46e5, 0xa855f7],
+            8: 0xec4899,
+            9: [0xd1d5db, 0x9ca3af, 0x6b7280],
+            10: 0xffffff
         };
 
-        // Pastel decade colors matching the official 1-100 Numberblocks chart
         const DECADE_PALETTE = {
-            10: { main: 0xffffff, border: 0xef2323, accent: 0xef2323 }, // 10s: White + Red border
-            20: { main: 0xfdba74, border: 0xea580c, accent: 0xf97316 }, // 20s: Apricot Orange
-            30: { main: 0xfef08a, border: 0xca8a04, accent: 0xeab308 }, // 30s: Pastel Yellow
-            40: { main: 0x86efac, border: 0x16a34a, accent: 0x22c55e }, // 40s: Pastel Green
-            50: { main: 0x7dd3fc, border: 0x0284c7, accent: 0x0ea5e9 }, // 50s: Pastel Sky Blue
-            60: { main: 0xc084fc, border: 0x7e22ce, accent: 0x9333ea }, // 60s: Pastel Purple
-            70: { main: 0xfef08a, border: 0x6366f1, accent: 0xef2323, rainbowCols: [0xfca5a5, 0xfdba74, 0xfef08a, 0x86efac, 0x7dd3fc, 0xa5b4fc, 0xd8b4fe] }, // 70s: Pastel Rainbow columns
-            80: { main: 0xf9a8d4, border: 0xdb2777, accent: 0xec4899 }, // 80s: Pastel Pink
-            90: { main: 0xd1d5db, border: 0x4b5563, accent: 0x6b7280 }  // 90s: Three-tone Pastel Grey
+            10: { main: 0xffffff, border: 0xef2323, accent: 0xef2323 },
+            20: { main: 0xfdba74, border: 0xea580c, accent: 0xf97316 },
+            30: { main: 0xfef08a, border: 0xca8a04, accent: 0xeab308 },
+            40: { main: 0x86efac, border: 0x16a34a, accent: 0x22c55e },
+            50: { main: 0x7dd3fc, border: 0x0284c7, accent: 0x0ea5e9 },
+            60: { main: 0xc084fc, border: 0x7e22ce, accent: 0x9333ea },
+            70: { main: 0xfef08a, border: 0x6366f1, accent: 0xef2323, rainbowCols: [0xfca5a5, 0xfdba74, 0xfef08a, 0x86efac, 0x7dd3fc, 0xa5b4fc, 0xd8b4fe] },
+            80: { main: 0xf9a8d4, border: 0xdb2777, accent: 0xec4899 },
+            90: { main: 0xd1d5db, border: 0x4b5563, accent: 0x6b7280 }
         };
 
         const NB_HEX_CSS = {
@@ -453,7 +502,6 @@
             return tex;
         }
 
-        // Authentic embossed Numberblock stud + rounded bevel look on every cube
         function createNumberBlockCube(fillColor, borderOrRed = false, size = 1.0) {
             const borderColor = borderOrRed === true ? 0xef2323 : (typeof borderOrRed === 'number' ? borderOrRed : null);
             const hasTrim = borderColor !== null;
@@ -470,7 +518,6 @@
             mesh.receiveShadow = true;
             group.add(mesh);
 
-            // Top embossed Numberblock stud
             const studMat = new THREE.MeshStandardMaterial({
                 color: fillColor,
                 roughness: 0.22,
@@ -526,7 +573,6 @@
             const whiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
             const pupilMat = new THREE.MeshBasicMaterial({ color: 0x111827 });
             const mouthMat = new THREE.MeshBasicMaterial({ color: 0x7f1d1d });
-            const tongueMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e });
 
             function makeEye(radius = 0.16, borderColor = null) {
                 const eye = new THREE.Group();
@@ -573,13 +619,11 @@
             }
 
             if (count === 1 || count === 100) {
-                // Iconic single big center eye for Numberblock One & 100 (matching the red 10x10 with One's big eye!)
                 const is100 = count === 100;
                 const oneEye = makeEye(is100 ? 0.34 : 0.21, 0x991b1b);
                 oneEye.position.set(0, is100 ? 0.22 : 0.12, 0);
                 faceGroup.add(oneEye);
             } else if (count === 2 || count === 12 || count === 20 || count === 22) {
-                // Purple/Orange-rimmed glasses for Two, Twelve, Twenty & Twenty-Two
                 const rimCol = (count === 20 || count === 22) ? 0xea580c : 0x7e22ce;
                 const leftEye = makeEye(0.15, rimCol);
                 leftEye.position.set(-0.2, 0.12, 0);
@@ -592,7 +636,6 @@
                 bridge.position.set(0, 0.14, 0.01);
                 faceGroup.add(leftEye, rightEye, bridge);
             } else if (count === 4 || count === 14 || count === 40 || count === 44) {
-                // Square eyebrows for Four, Fourteen, Forty & Forty-Four
                 const browCol = count >= 40 ? 0x15803d : 0x14532d;
                 const leftEye = makeEye(0.16, 0x16a34a);
                 leftEye.position.set(-0.22, 0.12, 0);
@@ -606,2469 +649,859 @@
                 bR.position.set(0.22, 0.33, 0.01);
                 faceGroup.add(leftEye, rightEye, bL, bR);
             } else if (count === 5 || count === 15 || count === 25 || count === 50 || count === 55) {
-                // Five's signature star eye (shared by 15, 25, 50, 55!)
                 const starCol = count === 25 ? 0xea580c : 0x0284c7;
                 const leftEye = makeEye(0.15, starCol);
                 leftEye.position.set(-0.2, 0.12, 0);
                 const star = makeStarRim(0.25, starCol);
                 star.position.set(0.2, 0.12, -0.01);
-                const rightEye = makeEye(0.14);
-                rightEye.position.set(0.2, 0.12, 0.02);
-                faceGroup.add(leftEye, star, rightEye);
-            } else if (count === 8 || count === 18 || count === 80 || count === 88) {
-                // Octoblock pink hero mask
-                const mask = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.88, 0.32, 0.03),
-                    new THREE.MeshBasicMaterial({ color: 0xbe185d })
-                );
-                mask.position.set(0, 0.12, 0);
-                const leftEye = makeEye(0.15);
-                leftEye.position.set(-0.22, 0.12, 0.02);
-                const rightEye = makeEye(0.15);
-                rightEye.position.set(0.22, 0.12, 0.02);
-                faceGroup.add(mask, leftEye, rightEye);
-            } else if (count === 10) {
-                // Ten's red star eyes
-                const starL = makeStarRim(0.25, 0xef2323);
-                starL.position.set(-0.22, 0.14, -0.01);
-                const eyeL = makeEye(0.14);
-                eyeL.position.set(-0.22, 0.14, 0.02);
-                const starR = makeStarRim(0.25, 0xef2323);
-                starR.position.set(0.22, 0.14, -0.01);
-                const eyeR = makeEye(0.14);
-                eyeR.position.set(0.22, 0.14, 0.02);
-                faceGroup.add(starL, eyeL, starR, eyeR);
-            } else if (count === 21) {
-                // Number Explorer 21's magnifying-glass eye & explorer hat
-                const leftEye = makeEye(0.15, 0x78350f);
-                leftEye.position.set(-0.2, 0.12, 0);
-                const rightEye = makeEye(0.21, 0x92400e);
-                rightEye.position.set(0.21, 0.13, 0.01);
-                faceGroup.add(leftEye, rightEye);
-            } else if (count === 30 || count === 60 || count === 90) {
-                // Three-inspired 3-point crown / juggling look
-                const leftEye = makeEye(0.15, 0xef2323);
-                leftEye.position.set(-0.2, 0.12, 0);
-                const rightEye = makeEye(0.15, 0xef2323);
-                rightEye.position.set(0.2, 0.12, 0);
-                faceGroup.add(leftEye, rightEye);
-            } else if (count === 36 || count === 56) {
-                // Super-array / hero mask look
-                const mask = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.84, 0.28, 0.03),
-                    new THREE.MeshBasicMaterial({ color: count === 36 ? 0xdb2777 : 0x1e1b4b })
-                );
-                mask.position.set(0, 0.12, 0);
-                const leftEye = makeEye(0.14);
-                leftEye.position.set(-0.2, 0.12, 0.02);
-                const rightEye = makeEye(0.14);
-                rightEye.position.set(0.2, 0.12, 0.02);
-                faceGroup.add(mask, leftEye, rightEye);
-            } else if (count === 11) {
-                // Eleven's red football eyes
-                const leftEye = makeEye(0.15, 0xef2323);
-                leftEye.position.set(-0.19, 0.12, 0);
-                const rightEye = makeEye(0.15, 0xef2323);
-                rightEye.position.set(0.19, 0.12, 0);
-                faceGroup.add(leftEye, rightEye);
-            } else if (count === 13) {
-                // Unlucky Thirteen's startled eyes
-                const leftEye = makeEye(0.17, 0xca8a04);
-                leftEye.position.set(-0.2, 0.13, 0);
-                const rightEye = makeEye(0.14, 0xca8a04);
-                rightEye.position.set(0.2, 0.11, 0);
-                faceGroup.add(leftEye, rightEye);
-            } else if (count === 14) {
-                // Extreme Fourteen's green eyebrows & helmet look
-                const leftEye = makeEye(0.15, 0x16a34a);
-                leftEye.position.set(-0.2, 0.12, 0);
-                const rightEye = makeEye(0.15, 0x16a34a);
-                rightEye.position.set(0.2, 0.12, 0);
-                faceGroup.add(leftEye, rightEye);
-            } else if (count === 16 || count === 49 || count === 64 || count === 81) {
-                // Square-club center window eyes
-                const leftEye = makeEye(0.16, 0x111827);
-                leftEye.position.set(-0.21, 0.12, 0);
-                const rightEye = makeEye(0.16, 0x111827);
-                rightEye.position.set(0.21, 0.12, 0);
-                faceGroup.add(leftEye, rightEye);
-            } else if (count === 17 || count === 27 || count === 37 || count === 47 || count === 57 || count === 67 || count === 77 || count === 87 || count === 97) {
-                // Seven-inspired rainbow rimmed eyes
-                const leftEye = makeEye(0.15, 0xef2323);
-                leftEye.position.set(-0.2, 0.12, 0);
-                const rightEye = makeEye(0.15, 0x29b6f6);
-                rightEye.position.set(0.2, 0.12, 0);
-                faceGroup.add(leftEye, rightEye);
-            } else if (count === 19 || count === 29 || count === 39 || count === 59 || count === 69 || count === 79 || count === 89 || count === 99) {
-                // Crazy Shapes (Nines family) quirky eyes
-                const leftEye = makeEye(0.16, 0x4b5563);
-                leftEye.position.set(-0.2, 0.13, 0);
-                const rightEye = makeEye(0.13, 0x4b5563);
-                rightEye.position.set(0.2, 0.10, 0);
-                faceGroup.add(leftEye, rightEye);
+                const starInner = makeEye(0.13, null);
+                starInner.position.set(0.2, 0.12, 0.04);
+                faceGroup.add(leftEye, star, starInner);
             } else {
-                const leftEye = makeEye(0.15);
+                const leftEye = makeEye(0.15, 0x0f172a);
                 leftEye.position.set(-0.2, 0.12, 0);
-                const rightEye = makeEye(0.15);
+                const rightEye = makeEye(0.15, 0x0f172a);
                 rightEye.position.set(0.2, 0.12, 0);
                 faceGroup.add(leftEye, rightEye);
             }
 
-            // Happy smile
-            const mouthShape = new THREE.Shape();
-            const mw = count === 100 ? 0.38 : 0.22;
-            const mh = count === 100 ? 0.22 : 0.14;
-            mouthShape.moveTo(-mw, 0);
-            mouthShape.lineTo(mw, 0);
-            mouthShape.absarc(0, 0, mw, 0, Math.PI, true);
-            const mouth = new THREE.Mesh(
-                new THREE.ExtrudeGeometry(mouthShape, { depth: 0.03, bevelEnabled: false }),
+            const smile = new THREE.Mesh(
+                new THREE.TorusGeometry(0.14, 0.032, 10, 20, Math.PI),
                 mouthMat
             );
-            mouth.position.set(0, count === 100 ? -0.22 : -0.10, 0.01);
+            smile.rotation.x = Math.PI;
+            smile.position.set(0, -0.14, 0.01);
+            faceGroup.add(smile);
 
-            const tongue = new THREE.Mesh(new THREE.CircleGeometry(mw * 0.55, 16, 0, Math.PI), tongueMat);
-            tongue.position.set(0, (count === 100 ? -0.22 : -0.10) - mh * 0.65, 0.045);
-
-            faceGroup.add(mouth, tongue);
             return faceGroup;
         }
 
-        // --- 3. THREE.JS SCENE & RENDERER SETUP ---
-        const canvas = document.getElementById('game-canvas');
-        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        function buildNumberblockCharacter(count) {
+            const root = new THREE.Group();
+            const safeCount = Math.max(1, count);
 
-        const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x67c8ff);
-        scene.fog = new THREE.FogExp2(0x67c8ff, 0.0014);
+            if (safeCount <= 10) {
+                const cols = safeCount <= 3 ? 1 : (safeCount <= 6 ? 2 : (safeCount <= 9 ? 3 : 2));
+                const rows = Math.ceil(safeCount / cols);
+                for (let i = 0; i < safeCount; i++) {
+                    const col = i % cols;
+                    const row = Math.floor(i / cols);
+                    let color = NB_COLORS[safeCount] || 0xef2323;
+                    if (safeCount === 7 && Array.isArray(NB_COLORS[7])) {
+                        color = NB_COLORS[7][i % 7];
+                    } else if (safeCount === 9 && Array.isArray(NB_COLORS[9])) {
+                        color = NB_COLORS[9][Math.min(2, Math.floor(i / 3))];
+                    }
+                    const cube = createNumberBlockCube(color, safeCount === 10, 1.0);
+                    cube.position.set(
+                        (col - (cols - 1) / 2) * 1.02,
+                        row * 1.02 + 0.5,
+                        0
+                    );
+                    root.add(cube);
+                }
+            } else {
+                const blocksToShow = Math.min(20, safeCount);
+                const cols = Math.min(5, Math.ceil(Math.sqrt(blocksToShow)));
+                const rows = Math.ceil(blocksToShow / cols);
+                const decadeKey = Math.min(90, Math.floor(safeCount / 10) * 10);
+                const pal = DECADE_PALETTE[decadeKey] || DECADE_PALETTE[10];
 
-        const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 1400);
+                for (let i = 0; i < blocksToShow; i++) {
+                    const col = i % cols;
+                    const row = Math.floor(i / cols);
+                    const c = pal.rainbowCols ? pal.rainbowCols[i % pal.rainbowCols.length] : pal.main;
+                    const cube = createNumberBlockCube(c, pal.border, 0.96);
+                    cube.position.set(
+                        (col - (cols - 1) / 2) * 0.98,
+                        row * 0.98 + 0.5,
+                        0
+                    );
+                    root.add(cube);
+                }
+            }
 
-        const hemiLight = new THREE.HemisphereLight(0xffffff, 0x3f9b42, 0.95);
-        hemiLight.position.set(0, 160, 0);
-        scene.add(hemiLight);
+            const face = createNumberblockFace(safeCount);
+            const topY = safeCount <= 10 ? Math.ceil(safeCount / (safeCount <= 3 ? 1 : (safeCount <= 6 ? 2 : (safeCount <= 9 ? 3 : 2)))) : Math.ceil(Math.min(20, safeCount) / Math.min(5, Math.ceil(Math.sqrt(Math.min(20, safeCount)))));
+            face.position.set(0, Math.min(topY * 0.9, 2.2), 0.56);
+            root.add(face);
 
-        const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.08);
-        dirLight.position.set(140, 220, 150);
-        dirLight.castShadow = true;
-        dirLight.shadow.mapSize.width = 2048;
-        dirLight.shadow.mapSize.height = 2048;
-        dirLight.shadow.camera.near = 20;
-        dirLight.shadow.camera.far = 750;
-        const d = 320;
-        dirLight.shadow.camera.left = -d;
-        dirLight.shadow.camera.right = d;
-        dirLight.shadow.camera.top = d;
-        // --- 4. GIGANTIC 3456x3458 MULTI-ZONE 3D WORLD & SOLID PLATFORMING GEOMETRY ---
-        const WORLD_WIDTH = 3456;
-        const WORLD_DEPTH = 3458;
-        const WORLD_HALF_X = WORLD_WIDTH / 2; // 1728
-        const WORLD_HALF_Z = WORLD_DEPTH / 2; // 1729
-        const WORLD_HALF = Math.max(WORLD_HALF_X, WORLD_HALF_Z);
+            const spriteMat = new THREE.SpriteMaterial({ map: createNumberlingTexture(safeCount), transparent: true });
+            const sprite = new THREE.Sprite(spriteMat);
+            sprite.position.set(0, Math.min(topY + 0.85, 3.4), 0);
+            sprite.scale.set(1.6, 1.0, 1);
+            root.add(sprite);
 
-        // Solid Axis-Aligned Bounding Boxes (AABBs) for platforming, walls, bridges, stairs, roofs
-        // Each box: { minX, maxX, minY, maxY, minZ, maxZ }
-        const colliders = [];
-        const clouds = [];
-        const waterfallStrips = [];
+            return root;
+        }
 
-        // Six distinct zones across Numberland
+        // --- 3. WORLD SETUP (3456 x 3458 ACROSS 6 ZONES) ---
+        const WORLD_W = 3456;
+        const WORLD_D = 3458;
+        const HALF_W = WORLD_W / 2;
+        const HALF_D = WORLD_D / 2;
+        const TOTAL_ONES = 1999;
+
         const ZONES = [
-            { id: 'meadow', name: 'Sunny Meadow', icon: '🌻', color: '#22c55e', total: 0, found: 0 },
-            { id: 'forest', name: 'Whispering Forest', icon: '🌲', color: '#15803d', total: 0, found: 0 },
-            { id: 'maze', name: 'Emerald Hedge Maze', icon: '🌿', color: '#10b981', total: 0, found: 0 },
-            { id: 'fortress', name: 'Block Fortress', icon: '🏰', color: '#f97316', total: 0, found: 0 },
-            { id: 'pond', name: 'Crystal Pond & Falls', icon: '💧', color: '#0ea5e9', total: 0, found: 0 },
-            { id: 'canyon', name: 'Rainbow Canyon', icon: '🌈', color: '#a855f7', total: 0, found: 0 }
+            { id: 'meadow', name: 'Sunny Meadow', icon: '🌻', xMin: -HALF_W, xMax: -HALF_W / 3, zMin: -HALF_D, zMax: 0, color: 0x86efac, mapColor: '#86efac', count: 334 },
+            { id: 'forest', name: 'Whispering Forest', icon: '🌲', xMin: -HALF_W / 3, xMax: HALF_W / 3, zMin: -HALF_D, zMax: 0, color: 0x4ade80, mapColor: '#4ade80', count: 333 },
+            { id: 'maze', name: 'Emerald Hedge Maze', icon: '🌿', xMin: HALF_W / 3, xMax: HALF_W, zMin: -HALF_D, zMax: 0, color: 0x34d399, mapColor: '#34d399', count: 333 },
+            { id: 'fortress', name: 'Block Fortress', icon: '🏰', xMin: -HALF_W, xMax: -HALF_W / 3, zMin: 0, zMax: HALF_D, color: 0xfde68a, mapColor: '#fde68a', count: 333 },
+            { id: 'pond', name: 'Crystal Pond & Falls', icon: '💧', xMin: -HALF_W / 3, xMax: HALF_W / 3, zMin: 0, zMax: HALF_D, color: 0x7dd3fc, mapColor: '#7dd3fc', count: 333 },
+            { id: 'canyon', name: 'Rainbow Canyon', icon: '🌈', xMin: HALF_W / 3, xMax: HALF_W, zMin: 0, zMax: HALF_D, color: 0xfdba74, mapColor: '#fdba74', count: 333 }
         ];
 
         function getZoneAt(x, z) {
-            if (x > 220 && z < -150) return ZONES[2];      // Northeast: Emerald Hedge Maze
-            if (x < -220 && z < -150) return ZONES[1];     // Northwest: Whispering Forest
-            if (x > 220 && z > 150) return ZONES[3];       // Southeast: Block Fortress
-            if (x < -220 && z > 150) return ZONES[4];      // Southwest: Crystal Pond & Falls
-            if (z < -320 && Math.abs(x) <= 260) return ZONES[5]; // Far North: Rainbow Canyon
-            return ZONES[0];                             // Central & South: Sunny Meadow
+            for (const zDef of ZONES) {
+                if (x >= zDef.xMin && x <= zDef.xMax && z >= zDef.zMin && z <= zDef.zMax) {
+                    return zDef;
+                }
+            }
+            return ZONES[0];
         }
 
-        // Helper: Add solid 3D box (visual + AABB physics)
-        function addSolidBox(x, y, z, w, h, d, color, options = {}) {
-            const geom = new THREE.BoxGeometry(w, h, d);
-            const mat = new THREE.MeshStandardMaterial({
-                color,
-                roughness: options.roughness ?? 0.65,
-                metalness: options.metalness ?? 0.05
-            });
-            const mesh = new THREE.Mesh(geom, mat);
-            mesh.position.set(x, y, z);
-            mesh.castShadow = options.castShadow !== false;
-            mesh.receiveShadow = options.receiveShadow !== false;
-            scene.add(mesh);
-
-            if (options.borderColor) {
-                const edges = new THREE.EdgesGeometry(geom);
-                const line = new THREE.LineSegments(
-                    edges,
-                    new THREE.LineBasicMaterial({ color: options.borderColor })
-                );
-                mesh.add(line);
-            }
-
-            if (options.solid !== false) {
-                colliders.push({
-                    minX: x - w / 2,
-                    maxX: x + w / 2,
-                    minY: y - h / 2,
-                    maxY: y + h / 2,
-                    minZ: z - d / 2,
-                    maxZ: z + d / 2
-                });
-            }
-            return mesh;
+        function clampToWorld(x, z, margin = 24) {
+            return {
+                x: Math.max(-HALF_W + margin, Math.min(HALF_W - margin, x)),
+                z: Math.max(-HALF_D + margin, Math.min(HALF_D - margin, z))
+            };
         }
 
-        // Helper: Build a stepped Numberblock staircase leading up to a platform
-        function addStaircase(startX, startZ, dirX, dirZ, steps, stepW, stepD, stepH, startY = 0, colors = [0xef2323, 0xff7b00, 0xffd500, 0x22c55e, 0x29b6f6]) {
-            for (let i = 0; i < steps; i++) {
-                const h = (i + 1) * stepH;
-                const cx = startX + dirX * i * stepD;
-                const cz = startZ + dirZ * i * stepD;
-                const col = colors[i % colors.length];
-                addSolidBox(cx, startY + h / 2, cz, stepW, h, stepD, col, { roughness: 0.45 });
-            }
-        }
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x67c8ff);
+        scene.fog = new THREE.FogExp2(0x9be2ff, 0.00055);
 
-        // Helper: Stylised Forest Tree with solid trunk
-        function addTree(x, z, scale = 1, hasPlatform = false) {
-            const tree = new THREE.Group();
-            const trunkH = 6.5 * scale;
-            const trunkR = 0.85 * scale;
-            const trunk = new THREE.Mesh(
-                new THREE.CylinderGeometry(trunkR * 0.8, trunkR * 1.1, trunkH, 10),
-                new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 })
+        const canvas = document.getElementById('game-canvas');
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+        const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.5, 2200);
+
+        // Lights
+        const hemiLight = new THREE.HemisphereLight(0xffffff, 0x4d7c0f, 0.9);
+        scene.add(hemiLight);
+
+        const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.15);
+        dirLight.position.set(450, 700, 380);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 2048;
+        dirLight.shadow.mapSize.height = 2048;
+        dirLight.shadow.camera.near = 50;
+        dirLight.shadow.camera.far = 2200;
+        const d = 1400;
+        dirLight.shadow.camera.left = -d;
+        dirLight.shadow.camera.right = d;
+        dirLight.shadow.camera.top = d;
+        dirLight.shadow.camera.bottom = -d;
+        scene.add(dirLight);
+
+        // Ground plane (3456 x 3458)
+        const groundMesh = new THREE.Mesh(
+            new THREE.PlaneGeometry(WORLD_W, WORLD_D),
+            new THREE.MeshStandardMaterial({ color: 0x65a30d, roughness: 0.9 })
+        );
+        groundMesh.rotation.x = -Math.PI / 2;
+        groundMesh.receiveShadow = true;
+        scene.add(groundMesh);
+
+        // Zone floor patches for clear visual landmarks
+        ZONES.forEach(zDef => {
+            const zw = zDef.xMax - zDef.xMin;
+            const zd = zDef.zMax - zDef.zMin;
+            const patch = new THREE.Mesh(
+                new THREE.PlaneGeometry(zw - 16, zd - 16),
+                new THREE.MeshStandardMaterial({ color: zDef.color, roughness: 0.88 })
             );
-            trunk.position.y = trunkH / 2;
-            trunk.castShadow = true;
-            tree.add(trunk);
+            patch.rotation.x = -Math.PI / 2;
+            patch.position.set((zDef.xMin + zDef.xMax) / 2, 0.08, (zDef.zMin + zDef.zMax) / 2);
+            patch.receiveShadow = true;
+            scene.add(patch);
+        });
 
-            // Trunk collider
-            colliders.push({
-                minX: x - trunkR * 0.85,
-                maxX: x + trunkR * 0.85,
-                minY: 0,
-                maxY: trunkH,
-                minZ: z - trunkR * 0.85,
-                maxZ: z + trunkR * 0.85
-            });
+        // --- 4. BUMPABLE OBSTACLES & RUNAWAY ONES ---
+        // Obstacles have radius for circle collision; bumping into one triggers -3 penalty (if count >= 3) & scatters runaway Ones!
+        const obstacles = [];
+        const obstacleGroup = new THREE.Group();
+        scene.add(obstacleGroup);
 
-            const foliageCols = [0x15803d, 0x16a34a, 0x22c55e];
-            const puffs = [
-                { r: 3.8, y: trunkH + 1.2 },
-                { r: 2.9, y: trunkH + 3.5 },
-                { r: 1.9, y: trunkH + 5.2 }
-            ];
-            puffs.forEach((p, idx) => {
-                const mesh = new THREE.Mesh(
-                    new THREE.DodecahedronGeometry(p.r * scale, 1),
-                    new THREE.MeshStandardMaterial({ color: foliageCols[idx], roughness: 0.8 })
+        function addObstacle(x, z, radius, height, color, shape = 'cylinder') {
+            let mesh;
+            if (shape === 'box') {
+                mesh = new THREE.Mesh(
+                    new THREE.BoxGeometry(radius * 1.8, height, radius * 1.8),
+                    new THREE.MeshStandardMaterial({ color, roughness: 0.7 })
                 );
-                mesh.position.y = p.y * scale;
-                mesh.castShadow = true;
-                tree.add(mesh);
-            });
-
-            tree.position.set(x, 0, z);
-            scene.add(tree);
-
-            if (hasPlatform) {
-                // Wooden treehouse deck wrapped around the upper trunk
-                addSolidBox(x, trunkH - 0.5, z, 7.5, 0.6, 7.5, 0xb45309);
-            }
-        }
-
-        // Helper: Hollow Log (player can walk inside to find hidden Ones!)
-        function addHollowLog(x, z, rotY = 0) {
-            const len = 8.5;
-            const innerW = 2.6;
-            const wallT = 0.75;
-            const h = 2.8;
-            const woodCol = 0x7c2d12;
-
-            if (Math.abs(Math.sin(rotY)) < 0.5) {
-                // Aligned along Z axis
-                addSolidBox(x - (innerW / 2 + wallT / 2), h / 2, z, wallT, h, len, woodCol);
-                addSolidBox(x + (innerW / 2 + wallT / 2), h / 2, z, wallT, h, len, woodCol);
-                addSolidBox(x, h + wallT / 2, z, innerW + wallT * 2, wallT, len, woodCol);
+                mesh.position.set(x, height / 2, z);
             } else {
-                // Aligned along X axis
-                addSolidBox(x, h / 2, z - (innerW / 2 + wallT / 2), len, h, wallT, woodCol);
-                addSolidBox(x, h / 2, z + (innerW / 2 + wallT / 2), len, h, wallT, woodCol);
-                addSolidBox(x, h + wallT / 2, z, len, wallT, innerW + wallT * 2, woodCol);
-            }
-        }
-
-        // Helper: Thick Leafy Bush
-        function addBush(x, z, scale = 1.2) {
-            const bush = new THREE.Group();
-            const mat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.85 });
-            const b1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.6 * scale, 1), mat);
-            b1.position.y = 1.2 * scale;
-            b1.castShadow = true;
-            const b2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.2 * scale, 1), mat);
-            b2.position.set(1.1 * scale, 0.95 * scale, 0.4 * scale);
-            b2.castShadow = true;
-            bush.add(b1, b2);
-            bush.position.set(x, 0, z);
-            scene.add(bush);
-        }
-
-        // Helper: Boulder / Rock
-        function addBoulder(x, z, w = 3.6, h = 2.8, d = 3.4) {
-            addSolidBox(x, h / 2, z, w, h, d, 0x64748b, { roughness: 0.9 });
-            // Decorative rock cap
-            const cap = new THREE.Mesh(
-                new THREE.DodecahedronGeometry(Math.min(w, d) * 0.55, 0),
-                new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.85 })
-            );
-            cap.position.set(x, h * 0.75, z);
-            cap.castShadow = true;
-            scene.add(cap);
-        }
-
-        // Store curated secret hiding spots across all 6 zones!
-        const curatedHidingSpots = [];
-
-        function registerHidingSpot(x, y, z, hintTag = '') {
-            const zone = getZoneAt(x, z);
-            curatedHidingSpots.push({ x, y, z, zone, hintTag });
-        }
-
-        function buildMegaNumberland() {
-            // 1. Gigantic 3456x3458 Grass World Floor
-            const floor = new THREE.Mesh(
-                new THREE.BoxGeometry(WORLD_WIDTH + 120, 4, WORLD_DEPTH + 120),
-                new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.88 })
-            );
-            floor.position.y = -2;
-            floor.receiveShadow = true;
-            scene.add(floor);
-
-            // Outer Perimeter Cliff Walls around the 3456x3458 border
-            const wallCol = 0x334155;
-            addSolidBox(0, 14, -WORLD_HALF_Z - 4, WORLD_WIDTH + 16, 28, 8, wallCol);
-            addSolidBox(0, 14, WORLD_HALF_Z + 4, WORLD_WIDTH + 16, 28, 8, wallCol);
-            addSolidBox(-WORLD_HALF_X - 4, 14, 0, 8, 28, WORLD_DEPTH + 16, wallCol);
-            addSolidBox(WORLD_HALF_X + 4, 14, 0, 8, 28, WORLD_DEPTH + 16, wallCol);
-
-            // Directional Compass Roads stretching across the 3456x3458 world
-            const roadColors = [0xfef08a, 0xfde047];
-            for (let i = -150; i <= 150; i++) {
-                if (Math.abs(i) < 2) continue;
-                // North-South path
-                addSolidBox(0, 0.03, i * 11, 7.5, 0.06, 10.5, roadColors[Math.abs(i) % 2], { solid: false });
-                // East-West path
-                addSolidBox(i * 11, 0.03, 0, 10.5, 0.06, 7.5, roadColors[Math.abs(i) % 2], { solid: false });
-            }
-
-            // =================================================================
-            // ZONE 1: SUNNY MEADOW (Central & South: x in [-115, 115], z in [-85, 470])
-            // =================================================================
-            const meadowTrees = [
-                [-28, -22], [32, -26], [-42, 38], [46, 44], [-22, 110],
-                [35, 135], [-48, 210], [44, 240], [-30, 320], [38, 355],
-                [-52, 415], [50, 425]
-            ];
-            meadowTrees.forEach(([mx, mz], i) => {
-                addTree(mx, mz, 1.05 + (i % 2) * 0.2, false);
-                addBush(mx + 2.2, mz + 1.8, 1.2);
-                registerHidingSpot(mx - 1.9, 0, mz - 1.7, `Sunny Meadow Tree #${i + 1}`);
-            });
-
-            // Starter Numberblock Stepping Stones & Meadow Gazebo
-            addStaircase(-16, 42, 1, 0, 5, 3.2, 2.0, 0.9);
-            addSolidBox(0, 4.5, 42, 12, 0.7, 10, 0xffd500, { borderColor: 0xca8a04 });
-            registerHidingSpot(0, 4.85, 42, 'Sunny Meadow Lookout');
-
-            addSolidBox(-8, 2.2, 175, 4, 4.4, 10, 0xef2323);
-            addSolidBox(8, 2.2, 175, 4, 4.4, 10, 0x29b6f6);
-            addSolidBox(0, 4.8, 175, 22, 1.0, 10, 0xffd500);
-            registerHidingSpot(0, 0, 175, 'South Meadow Arch');
-            registerHidingSpot(0, 5.3, 175, 'Top of South Meadow Arch');
-
-            // =================================================================
-            // ZONE 2: WHISPERING FOREST (Northwest: x < -115, z < -85)
-            // =================================================================
-            // Dark mossy forest ground patch
-            addSolidBox(-300, 0.02, -290, 380, 0.04, 410, 0x166534, { solid: false });
-
-            // Three giant Treehouse Trees connected by sky bridges!
-            const thCoords = [
-                [-165, -145],
-                [-275, -210],
-                [-195, -345]
-            ];
-            thCoords.forEach(([tx, tz], i) => {
-                addTree(tx, tz, 1.45, true);
-                registerHidingSpot(tx + 2.4, 8.9, tz - 2.4, `Treehouse Deck #${i + 1}`);
-            });
-
-            // Spiral staircase up to Treehouse 1 (-165, -145)
-            addStaircase(-153, -145, -1, 0, 8, 3.4, 1.4, 1.12, 0, [0x92400e, 0xb45309]);
-            // Sky bridges connecting Treehouse 1 -> 2 -> 3
-            addSolidBox(-220, 8.7, -178, 125, 0.55, 3.4, 0xd97706);
-            registerHidingSpot(-220, 9.0, -178, 'Forest Sky Bridge 1');
-            addSolidBox(-235, 8.7, -278, 3.4, 0.55, 145, 0xd97706);
-            registerHidingSpot(-235, 9.0, -278, 'Forest Sky Bridge 2');
-
-            // Dense forest trees, hollow logs, and hidden root pockets
-            const forestTrees = [
-                [-130, -105], [-210, -115], [-340, -125], [-435, -150], [-145, -220],
-                [-350, -245], [-445, -280], [-155, -395], [-290, -410], [-420, -430],
-                [-215, -255], [-315, -175], [-185, -305], [-265, -355], [-385, -365]
-            ];
-            forestTrees.forEach(([fx, fz], i) => {
-                addTree(fx, fz, 1.1 + (i % 3) * 0.22, false);
-                addBush(fx + 2.0, fz - 1.7, 1.35);
-                if (i < 10) {
-                    registerHidingSpot(fx - 2.0, 0, fz - 1.8, `Whispering Tree #${i + 1}`);
-                }
-            });
-
-            addHollowLog(-150, -180, Math.PI / 2);
-            registerHidingSpot(-150, 0, -180, 'Forest Hollow Log A');
-            addHollowLog(-320, -310, 0);
-            registerHidingSpot(-320, 0, -310, 'Forest Hollow Log B');
-            addHollowLog(-250, -455, Math.PI / 2);
-            registerHidingSpot(-250, 0, -455, 'Deep Forest Hollow Log C');
-
-            // =================================================================
-            // ZONE 3: EMERALD HEDGE MAZE (Northeast: x > 115, z < -85)
-            // =================================================================
-            // 9x9 grid maze, cell size = 34 units -> 306x306 giant hedge labyrinth!
-            const mazeOriginX = 135;
-            const mazeOriginZ = -445;
-            const cellSize = 34;
-            const wallH = 6.2;
-            const hedgeCol = 0x15803d;
-
-            // Maze layout: 1 = hedge wall, 0 = path, 2 = secret dead-end hiding spot!
-            const mazeGrid = [
-                [1, 1, 1, 1, 0, 1, 1, 1, 1],
-                [1, 2, 0, 1, 0, 0, 0, 2, 1],
-                [1, 1, 0, 1, 1, 1, 0, 1, 1],
-                [1, 2, 0, 0, 0, 0, 0, 0, 1],
-                [0, 0, 1, 1, 2, 1, 1, 0, 1],
-                [1, 0, 0, 1, 1, 1, 0, 0, 1],
-                [1, 1, 0, 0, 2, 0, 0, 1, 1],
-                [1, 2, 0, 1, 1, 1, 2, 2, 1],
-                [1, 1, 1, 1, 0, 1, 1, 1, 1]
-            ];
-
-            for (let r = 0; r < 9; r++) {
-                for (let c = 0; c < 9; c++) {
-                    const wx = mazeOriginX + c * cellSize + cellSize / 2;
-                    const wz = mazeOriginZ + r * cellSize + cellSize / 2;
-                    const val = mazeGrid[r][c];
-                    if (val === 1) {
-                        addSolidBox(wx, wallH / 2, wz, cellSize - 0.6, wallH, cellSize - 0.6, hedgeCol, {
-                            borderColor: 0x052e16,
-                            roughness: 0.85
-                        });
-                    } else if (val === 2) {
-                        addBush(wx + 6.5, wz + 6.5, 1.25);
-                        registerHidingSpot(wx - 4.5, 0, wz - 4.5, `Hedge Maze Alcove (${r},${c})`);
-                    }
-                }
-            }
-            // Extra tricky hiding spots along maze inner turns & outer hedge shadows
-            registerHidingSpot(mazeOriginX + 2.5 * cellSize, 0, mazeOriginZ + 1.5 * cellSize, 'Maze North Turn');
-            registerHidingSpot(mazeOriginX + 7.5 * cellSize, 0, mazeOriginZ + 3.5 * cellSize, 'Maze East Corridor');
-            registerHidingSpot(mazeOriginX + 1.5 * cellSize, 0, mazeOriginZ + 5.5 * cellSize, 'Maze West Pocket');
-            registerHidingSpot(mazeOriginX + 6.5 * cellSize, 0, mazeOriginZ + 5.5 * cellSize, 'Maze Inner Corner');
-            registerHidingSpot(mazeOriginX + 2.5 * cellSize, 0, mazeOriginZ + 6.5 * cellSize, 'Maze South Bend');
-            registerHidingSpot(mazeOriginX + 8.5 * cellSize + 18, 0, mazeOriginZ + 4.5 * cellSize, 'Behind East Maze Wall');
-            registerHidingSpot(mazeOriginX + 4.5 * cellSize, 0, mazeOriginZ - 12, 'Behind North Maze Wall');
-            // Elevated viewing tower in the center-south of the maze
-            addStaircase(mazeOriginX + 2.5 * cellSize, mazeOriginZ + 3.5 * cellSize, 1, 0, 5, 3.6, 2.6, 1.25);
-            registerHidingSpot(mazeOriginX + 4.5 * cellSize, 6.25, mazeOriginZ + 3.5 * cellSize, 'Maze Watchtower');
-
-            // =================================================================
-            // ZONE 4: BLOCK FORTRESS & STAIRWAY TOWERS (Southeast: x > 115, z > 85)
-            // =================================================================
-            const fortX = 295;
-            const fortZ = 290;
-
-            // Fortress Courtyard Floor
-            addSolidBox(fortX, 0.05, fortZ, 290, 0.1, 290, 0xe2e8f0, { solid: false });
-
-            // Four Corner Towers + Grand Central 10-Tier Numberblock Tower!
-            addSolidBox(fortX - 85, 5, fortZ - 85, 22, 10, 22, 0xff7b00, { borderColor: 0x9a3412 });
-            addStaircase(fortX - 85, fortZ - 63, 0, -1, 8, 4.5, 1.6, 1.25);
-            registerHidingSpot(fortX - 85, 10, fortZ - 85, 'Orange Tower Roof');
-            registerHidingSpot(fortX - 102, 0, fortZ - 102, 'Behind Orange Tower');
-
-            addSolidBox(fortX + 85, 6, fortZ - 85, 22, 12, 22, 0x29b6f6, { borderColor: 0x0369a1 });
-            addStaircase(fortX + 63, fortZ - 85, 1, 0, 9, 4.5, 1.5, 1.33);
-            registerHidingSpot(fortX + 85, 12, fortZ - 85, 'Blue Tower Roof');
-            registerHidingSpot(fortX + 102, 0, fortZ - 102, 'Behind Blue Tower');
-
-            addSolidBox(fortX - 85, 5.5, fortZ + 85, 22, 11, 22, 0x7e22ce, { borderColor: 0x4c1d95 });
-            addStaircase(fortX - 63, fortZ + 85, -1, 0, 9, 4.5, 1.5, 1.22);
-            registerHidingSpot(fortX - 85, 11, fortZ + 85, 'Purple Tower Roof');
-
-            addSolidBox(fortX + 85, 6.5, fortZ + 85, 22, 13, 22, 0xec4899, { borderColor: 0x9d174d });
-            addStaircase(fortX + 85, fortZ + 63, 0, 1, 10, 4.5, 1.5, 1.3);
-            registerHidingSpot(fortX + 85, 13, fortZ + 85, 'Pink Tower Roof');
-
-            // Sky walkways connecting Fortress Towers
-            addSolidBox(fortX, 10.2, fortZ - 85, 148, 0.8, 4.5, 0xffd500);
-            registerHidingSpot(fortX, 10.6, fortZ - 85, 'North Fortress Battlement');
-            addSolidBox(fortX + 85, 12.2, fortZ, 4.5, 0.8, 148, 0x22c55e);
-            registerHidingSpot(fortX + 85, 12.6, fortZ, 'East Fortress Battlement');
-
-            // Grand Central Numberblock Fortress Citadel
-            addSolidBox(fortX - 14, 6, fortZ, 9, 12, 28, 0xffffff, { borderColor: 0xef2323 });
-            addSolidBox(fortX + 14, 6, fortZ, 9, 12, 28, 0xffffff, { borderColor: 0xef2323 });
-            addSolidBox(fortX, 13.2, fortZ, 38, 2.4, 30, 0xef2323);
-            registerHidingSpot(fortX, 0, fortZ + 7, 'Citadel Under-Arch Tunnel');
-            registerHidingSpot(fortX, 0, fortZ - 7, 'Citadel Back Arch');
-            addStaircase(fortX - 28, fortZ - 22, 0, 1, 11, 4.0, 1.8, 1.2);
-            registerHidingSpot(fortX, 14.4, fortZ, 'Citadel Summit Roof');
-
-            // Fortress Outer Courtyard Crates & Secret Corners
-            const fortCrates = [
-                [fortX - 55, fortZ - 35], [fortX + 55, fortZ + 35],
-                [fortX - 45, fortZ + 55], [fortX + 45, fortZ - 55],
-                [fortX, fortZ + 95], [fortX - 110, fortZ], [fortX + 115, fortZ + 45]
-            ];
-            fortCrates.forEach(([cx, cz], i) => {
-                addSolidBox(cx, 2.0, cz, 4.6, 4.0, 4.6, 0xf59e0b, { borderColor: 0x78350f });
-                registerHidingSpot(cx + 3.4, 0, cz + 3.2, `Fortress Crate #${i + 1}`);
-            });
-
-            // =================================================================
-            // ZONE 5: CRYSTAL POND & WATERFALL ARCHIPELAGO (Southwest: x < -115, z > 85)
-            // =================================================================
-            const pondX = -295;
-            const pondZ = 290;
-
-            // Shimmering Crystal Lake Water Plane across the giant southwest basin
-            const waterMesh = new THREE.Mesh(
-                new THREE.BoxGeometry(290, 0.35, 290),
-                new THREE.MeshStandardMaterial({
-                    color: 0x38bdf8,
-                    roughness: 0.15,
-                    metalness: 0.2,
-                    transparent: true,
-                    opacity: 0.85
-                })
-            );
-            waterMesh.position.set(pondX, 0.15, pondZ);
-            waterMesh.receiveShadow = true;
-            scene.add(waterMesh);
-
-            // Stepping-Stone Islands across the lake
-            const islands = [
-                { x: pondX + 85, z: pondZ - 78, w: 16, d: 16, h: 1.4, col: 0xfef08a },
-                { x: pondX + 25, z: pondZ - 55, w: 14, d: 14, h: 1.8, col: 0x4ade80 },
-                { x: pondX - 45, z: pondZ - 30, w: 15, d: 15, h: 2.2, col: 0xfef08a },
-                { x: pondX + 60, z: pondZ + 45, w: 16, d: 16, h: 1.6, col: 0x4ade80 },
-                { x: pondX - 20, z: pondZ + 80, w: 17, d: 17, h: 2.0, col: 0xfef08a },
-                { x: pondX - 95, z: pondZ + 55, w: 16, d: 16, h: 2.4, col: 0x4ade80 }
-            ];
-            islands.forEach((isl, idx) => {
-                addSolidBox(isl.x, isl.h / 2, isl.z, isl.w, isl.h, isl.d, isl.col);
-                addBush(isl.x + isl.w * 0.28, isl.z + isl.d * 0.28, 1.25);
-                registerHidingSpot(isl.x - isl.w * 0.28, isl.h, isl.z - isl.d * 0.28, `Pond Island #${idx + 1}`);
-            });
-
-            // Wooden Plank Bridges connecting islands
-            addSolidBox(pondX + 55, 1.5, pondZ - 66, 48, 0.45, 3.4, 0xb45309);
-            addSolidBox(pondX - 10, 1.9, pondZ - 42, 58, 0.45, 3.4, 0xb45309);
-            addSolidBox(pondX + 20, 1.7, pondZ + 62, 52, 0.45, 3.4, 0xb45309);
-            registerHidingSpot(pondX + 20, 0.3, pondZ + 62, 'Under Pond Wooden Bridge');
-
-            // Giant Waterfall Cliff & Secret Cave Behind the Waterfall!
-            const wfX = pondX - 110;
-            const wfZ = pondZ - 90;
-            addSolidBox(wfX - 10, 9, wfZ, 6, 18, 20, 0x475569);
-            addSolidBox(wfX + 10, 9, wfZ, 6, 18, 20, 0x475569);
-            addSolidBox(wfX, 9, wfZ - 8.5, 26, 18, 4, 0x334155);
-            addSolidBox(wfX, 18.5, wfZ, 28, 3, 22, 0x22c55e);
-
-            const wfCurtain = new THREE.Mesh(
-                new THREE.BoxGeometry(15, 17, 0.7),
-                new THREE.MeshStandardMaterial({
-                    color: 0x7dd3fc,
-                    transparent: true,
-                    opacity: 0.68,
-                    roughness: 0.1
-                })
-            );
-            wfCurtain.position.set(wfX, 8.5, wfZ + 9.5);
-            scene.add(wfCurtain);
-            waterfallStrips.push(wfCurtain);
-
-            registerHidingSpot(wfX - 4.5, 0, wfZ - 2.5, 'Waterfall Cave Left');
-            registerHidingSpot(wfX + 4.5, 0, wfZ - 2.5, 'Waterfall Cave Right');
-            registerHidingSpot(wfX, 0, wfZ + 2.5, 'Behind Waterfall Curtain');
-
-            addStaircase(wfX + 16, wfZ + 14, 0, -1, 14, 4.0, 1.6, 1.43);
-            registerHidingSpot(wfX, 20, wfZ, 'Waterfall Cliff Summit');
-
-            const shoreSpots = [
-                [pondX + 125, pondZ - 25], [pondX + 115, pondZ + 110],
-                [pondX - 35, pondZ + 130], [pondX - 125, pondZ + 115],
-                [pondX + 35, pondZ - 125]
-            ];
-            shoreSpots.forEach(([sx, sz], i) => {
-                addBoulder(sx, sz, 4.8, 3.5, 4.8);
-                registerHidingSpot(sx - 3.2, 0, sz + 2.8, `Crystal Shore Rock #${i + 1}`);
-            });
-
-            // =================================================================
-            // ZONE 6: RAINBOW RIDGE & CANYON CAVES (Far North: z < -160, |x| <= 135)
-            // =================================================================
-            addSolidBox(-65, 4.5, -310, 56, 9, 95, 0xd97706); // West Canyon Mesa
-            addSolidBox(65, 4.5, -310, 56, 9, 95, 0xd97706);  // East Canyon Mesa
-
-            addStaircase(-65, -255, 0, -1, 8, 5.5, 2.0, 1.125);
-            addStaircase(65, -255, 0, -1, 8, 5.5, 2.0, 1.125);
-
-            addSolidBox(0, 8.6, -310, 82, 0.85, 4.8, 0xffd500);
-            registerHidingSpot(0, 9.0, -310, 'Canyon High Bridge');
-
-            addSolidBox(-52, 3, -385, 32, 6, 22, 0x92400e);
-            registerHidingSpot(-30, 0, -385, 'West Canyon Gorge Nook');
-            addSolidBox(52, 3, -385, 32, 6, 22, 0x92400e);
-            registerHidingSpot(30, 0, -385, 'East Canyon Gorge Nook');
-
-            addSolidBox(-9, 3.5, -415, 5, 7, 16, 0x78350f);
-            addSolidBox(9, 3.5, -415, 5, 7, 16, 0x78350f);
-            addSolidBox(0, 7.8, -415, 24, 1.8, 16, 0x92400e);
-            registerHidingSpot(0, 0, -415, 'Inside Canyon Rock Cave');
-            registerHidingSpot(0, 8.7, -415, 'Atop Canyon Cave Arch');
-
-            addBoulder(-75, -330, 5.0, 3.8, 5.0);
-            registerHidingSpot(-80, 9, -335, 'West Mesa Boulder');
-            registerHidingSpot(-55, 9, -280, 'West Mesa Edge');
-
-            addBoulder(75, -330, 5.0, 3.8, 5.0);
-            registerHidingSpot(80, 9, -335, 'East Mesa Boulder');
-            registerHidingSpot(55, 9, -280, 'East Mesa Edge');
-
-            // GRAND RAINBOW ARCH SUMMIT at (0, 0, -465)!
-            const rainbowGroup = new THREE.Group();
-            const rainbowCols = [0xef2323, 0xff7b00, 0xffd500, 0x22c55e, 0x29b6f6, 0x4f46e5, 0xa855f7];
-            rainbowCols.forEach((col, idx) => {
-                const torus = new THREE.Mesh(
-                    new THREE.TorusGeometry(32 - idx * 1.2, 0.72, 12, 56, Math.PI),
-                    new THREE.MeshStandardMaterial({ color: col, roughness: 0.35 })
+                mesh = new THREE.Mesh(
+                    new THREE.CylinderGeometry(radius * 0.85, radius, height, 12),
+                    new THREE.MeshStandardMaterial({ color, roughness: 0.75 })
                 );
-                torus.castShadow = true;
-                rainbowGroup.add(torus);
+                mesh.position.set(x, height / 2, z);
+            }
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            obstacleGroup.add(mesh);
+            obstacles.push({ x, z, radius, mesh });
+        }
+
+        function populateWorldDecorAndObstacles() {
+            obstacles.length = 0;
+            while (obstacleGroup.children.length > 0) {
+                obstacleGroup.remove(obstacleGroup.children[0]);
+            }
+
+            let seed = 1999;
+            function rand() {
+                seed = (seed * 16807) % 2147483647;
+                return (seed - 1) / 2147483646;
+            }
+
+            ZONES.forEach((zDef, zIdx) => {
+                const count = 42;
+                for (let i = 0; i < count; i++) {
+                    const x = zDef.xMin + 90 + rand() * (zDef.xMax - zDef.xMin - 180);
+                    const z = zDef.zMin + 90 + rand() * (zDef.zMax - zDef.zMin - 180);
+                    if (Math.hypot(x, z) < 55) continue; // Keep spawn clear
+
+                    if (zIdx === 1 || zIdx === 2) {
+                        // Forest / Hedge blocks
+                        const r = 14 + rand() * 10;
+                        const h = 24 + rand() * 28;
+                        addObstacle(x, z, r, h, zIdx === 2 ? 0x15803d : 0x166534, zIdx === 2 ? 'box' : 'cylinder');
+                    } else if (zIdx === 3) {
+                        // Fortress pillars/blocks
+                        const r = 18 + rand() * 12;
+                        const h = 30 + rand() * 35;
+                        addObstacle(x, z, r, h, 0xd97706, 'box');
+                    } else {
+                        // Rocks / boulders / canyon pillars
+                        const r = 12 + rand() * 14;
+                        const h = 14 + rand() * 24;
+                        addObstacle(x, z, r, h, zIdx === 5 ? 0xea580c : 0x64748b, 'cylinder');
+                    }
+                }
             });
-            rainbowGroup.position.set(0, 0, -465);
-            scene.add(rainbowGroup);
-
-            addSolidBox(-30, 2.5, -465, 8, 5, 8, 0xef2323);
-            registerHidingSpot(-30, 5, -465, 'West Rainbow Pillar');
-            addSolidBox(30, 2.5, -465, 8, 5, 8, 0xa855f7);
-            registerHidingSpot(30, 5, -465, 'East Rainbow Pillar');
-            addSolidBox(0, 2.0, -472, 12, 4, 8, 0xffd500);
-            registerHidingSpot(0, 4, -472, 'Under Grand Rainbow Arch');
-
-            // Fluffy Clouds drifting high above the 3456x3458 world
-            for (let i = 0; i < 140; i++) {
-                const cloud = new THREE.Group();
-                const cMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 });
-                for (let p = 0; p < 4; p++) {
-                    const puff = new THREE.Mesh(new THREE.SphereGeometry(5.5 - p * 0.45, 12, 10), cMat);
-                    puff.position.set((p - 1.5) * 4.0, (p % 2) * 1.1, 0);
-                    cloud.add(puff);
-                }
-                cloud.position.set(
-                    (Math.random() - 0.5) * (WORLD_WIDTH - 40),
-                    46 + (i % 7) * 7,
-                    (Math.random() - 0.5) * (WORLD_DEPTH - 40)
-                );
-                scene.add(cloud);
-                clouds.push({ mesh: cloud, speed: 1.5 + (i % 5) * 0.5 });
-            }
         }
 
-        buildMegaNumberland();
-
-        // --- 5. PLAYER NUMBERBLOCK CHARACTER (AUTHENTIC 1 TO 100 TRANSFORMATIONS) ---
-        class PlayerNumberblock {
-            constructor() {
-                this.root = new THREE.Group();
-                this.bodyContainer = new THREE.Group();
-                this.root.add(this.bodyContainer);
-
-                this.numberlingSprite = new THREE.Sprite(
-                    new THREE.SpriteMaterial({ map: createNumberlingTexture(1), transparent: true })
-                );
-                this.root.add(this.numberlingSprite);
-
-                this.leftLeg = null;
-                this.rightLeg = null;
-                this.leftArm = null;
-                this.rightArm = null;
-
-                this.pos = new THREE.Vector3(0, 0, 8);
-                this.vel = new THREE.Vector3(0, 0, 0);
-                this.rotationY = 0;
-                this.isGrounded = true;
-                this.jumpsUsed = 0;
-                this.maxJumps = 3;
-                this.tripleFlipAngle = 0;
-                this.walkCycle = 0;
-                this.stepTimer = 0;
-                this.bounceAnim = 0;
-
-                this.visualWidth = 1;
-                this.visualHeight = 1;
-
-                this.count = 1;
-                this.rebuildMesh(1);
-                scene.add(this.root);
-            }
-
-            rebuildMesh(count) {
-                this.count = count;
-
-                while (this.bodyContainer.children.length > 0) {
-                    this.bodyContainer.remove(this.bodyContainer.children[0]);
-                }
-
-                if (this.numberlingSprite.material.map) {
-                    this.numberlingSprite.material.map.dispose();
-                }
-                this.numberlingSprite.material.map = createNumberlingTexture(count);
-                this.numberlingSprite.material.needsUpdate = true;
-
-                const legHeight = 0.42;
-                const blockSize = count === 100 ? 0.72 : (count >= 60 ? 0.68 : (count >= 20 ? 0.78 : 1.0));
-                const blocks = [];
-                let customFaceY = null;
-                let customFaceZ = null;
-
-                const getUnitPositions = (n) => {
-                    const list = [];
-                    if (n === 1) {
-                        list.push({ cx: 0, cy: 0, col: NB_COLORS[1] });
-                    } else if (n === 2) {
-                        for (let r = 0; r < 2; r++) list.push({ cx: 0, cy: r, col: NB_COLORS[2] });
-                    } else if (n === 3) {
-                        for (let r = 0; r < 3; r++) list.push({ cx: 0, cy: r, col: NB_COLORS[3] });
-                    } else if (n === 4) {
-                        for (let r = 0; r < 2; r++) {
-                            for (let c = 0; c < 2; c++) list.push({ cx: c, cy: r, col: NB_COLORS[4] });
-                        }
-                    } else if (n === 5) {
-                        for (let r = 0; r < 5; r++) list.push({ cx: 0, cy: r, col: NB_COLORS[5] });
-                    } else if (n === 6) {
-                        for (let r = 0; r < 3; r++) {
-                            for (let c = 0; c < 2; c++) list.push({ cx: c, cy: r, col: NB_COLORS[6] });
-                        }
-                    } else if (n === 7) {
-                        for (let r = 0; r < 7; r++) list.push({ cx: 0, cy: r, col: NB_COLORS[7][r] });
-                    } else if (n === 8) {
-                        for (let r = 0; r < 4; r++) {
-                            for (let c = 0; c < 2; c++) list.push({ cx: c, cy: r, col: NB_COLORS[8] });
-                        }
-                    } else if (n === 9) {
-                        for (let r = 0; r < 3; r++) {
-                            for (let c = 0; c < 3; c++) list.push({ cx: c, cy: r, col: NB_COLORS[9][c] });
-                        }
-                    }
-                    return list;
-                };
-
-                // Helper to push an array of {cx, cy, cz, col, border} centered horizontally
-                const pushCenteredLayout = (cells) => {
-                    const minC = Math.min(...cells.map(c => c.cx));
-                    const maxC = Math.max(...cells.map(c => c.cx));
-                    const maxR = Math.max(...cells.map(c => c.cy));
-                    const maxZ = Math.max(...cells.map(c => c.cz || 0));
-                    const midC = (minC + maxC) / 2;
-                    cells.forEach(c => {
-                        blocks.push({
-                            x: (c.cx - midC) * blockSize,
-                            y: legHeight + (c.cy + 0.5) * blockSize,
-                            z: (c.cz || 0) * blockSize,
-                            color: c.col,
-                            redBorder: c.border ?? false
-                        });
-                    });
-                    this.visualWidth = (maxC - minC + 1) * blockSize;
-                    this.visualHeight = (maxR + 1) * blockSize + legHeight;
-                    customFaceZ = (maxZ + 0.51) * blockSize;
-                };
-
-                const stepSquadNums = [15, 21, 28, 36, 45, 55, 66, 78, 91];
-                const squareLayouts = { 16: 4, 25: 5, 49: 7, 64: 8, 81: 9 };
-                const diamondLayouts = {
-                    61: [1, 3, 5, 7, 9, 11, 9, 7, 5, 3, 1],
-                    85: [1, 3, 5, 7, 9, 11, 13, 11, 9, 7, 5, 3, 1]
-                };
-
-                if (count === 100) {
-                    // Iconic solid red 10x10 Hundred Square with darker red borders (bottom-right of chart!)
-                    for (let row = 0; row < 10; row++) {
-                        for (let col = 0; col < 10; col++) {
-                            blocks.push({
-                                x: (col - 4.5) * blockSize,
-                                y: legHeight + (row + 0.5) * blockSize,
-                                z: 0,
-                                color: 0xef2323,
-                                redBorder: 0x991b1b
-                            });
-                        }
-                    }
-                    this.visualWidth = 10 * blockSize;
-                    this.visualHeight = 10 * blockSize + legHeight;
-                } else if (count < 10) {
-                    const units = getUnitPositions(count);
-                    pushCenteredLayout(units.map(u => ({ cx: u.cx, cy: u.cy, col: u.col, border: false })));
-                } else if (count === 10) {
-                    // Classic 2x5 white Ten with red borders
-                    const cells = [];
-                    for (let r = 0; r < 5; r++) {
-                        for (let c = 0; c < 2; c++) {
-                            cells.push({ cx: c, cy: r, col: 0xffffff, border: 0xef2323 });
-                        }
-                    }
-                    pushCenteredLayout(cells);
-                } else if (count === 11) {
-                    // Eleven: 2x5 white-red Ten + 1 red block perched on top right
-                    const cells = [];
-                    for (let r = 0; r < 5; r++) {
-                        for (let c = 0; c < 2; c++) cells.push({ cx: c, cy: r, col: 0xffffff, border: 0xef2323 });
-                    }
-                    cells.push({ cx: 1, cy: 5, col: 0xef2323, border: 0x991b1b });
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 1.2 * blockSize;
-                } else if (count === 12) {
-                    // Super-rectangle 3x4 Twelve!
-                    const cells = [];
-                    for (let r = 0; r < 4; r++) {
-                        for (let c = 0; c < 3; c++) {
-                            cells.push({ cx: c, cy: r, col: 0xffffff, border: 0xef2323 });
-                        }
-                    }
-                    pushCenteredLayout(cells);
-                } else if (count === 13) {
-                    // Thirteen: 2x5 white-red Ten + 3 yellow L-shape perched top-right
-                    const cells = [];
-                    for (let r = 0; r < 5; r++) {
-                        for (let c = 0; c < 2; c++) cells.push({ cx: c, cy: r, col: 0xffffff, border: 0xef2323 });
-                    }
-                    cells.push({ cx: 1, cy: 5, col: 0xffd500, border: 0xca8a04 });
-                    cells.push({ cx: 2, cy: 5, col: 0xffd500, border: 0xca8a04 });
-                    cells.push({ cx: 2, cy: 4, col: 0xffd500, border: 0xca8a04 });
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 1.2 * blockSize;
-                } else if (count === 14) {
-                    // Fourteen: 2x7 tall stack (5 white-red rows + 2 green rows on top)
-                    const cells = [];
-                    for (let r = 0; r < 5; r++) {
-                        for (let c = 0; c < 2; c++) cells.push({ cx: c, cy: r, col: 0xffffff, border: 0xef2323 });
-                    }
-                    for (let r = 5; r < 7; r++) {
-                        for (let c = 0; c < 2; c++) cells.push({ cx: c, cy: r, col: 0x22c55e, border: 0x15803d });
-                    }
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 1.2 * blockSize;
-                } else if (count === 18) {
-                    // Super-rectangle 3x6 Eighteen with magenta outer columns!
-                    const cells = [];
-                    for (let r = 0; r < 6; r++) {
-                        for (let c = 0; c < 3; c++) {
-                            const isEdge = c === 0 || c === 2;
-                            cells.push({ cx: c, cy: r, col: isEdge ? 0xf472b6 : 0xffffff, border: isEdge ? 0xdb2777 : 0xef2323 });
-                        }
-                    }
-                    pushCenteredLayout(cells);
-                } else if (count === 19) {
-                    // Nineteen: 1x10 white-red column + 1x9 three-tone grey column!
-                    const cells = [];
-                    for (let r = 0; r < 10; r++) cells.push({ cx: 0, cy: r, col: 0xffffff, border: 0xef2323 });
-                    for (let r = 0; r < 9; r++) cells.push({ cx: 1, cy: r, col: NB_COLORS[9][Math.floor(r / 3)], border: 0x4b5563 });
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 1.2 * blockSize;
-                } else if (count === 23) {
-                    // Twenty-Three: 2x10 apricot columns + 3 yellow L-block at bottom-right
-                    const cells = [];
-                    for (let r = 0; r < 10; r++) {
-                        for (let c = 0; c < 2; c++) cells.push({ cx: c, cy: r, col: 0xfdba74, border: 0xea580c });
-                    }
-                    cells.push({ cx: 2, cy: 0, col: 0xffd500, border: 0xca8a04 });
-                    cells.push({ cx: 2, cy: 1, col: 0xffd500, border: 0xca8a04 });
-                    cells.push({ cx: 3, cy: 0, col: 0xffd500, border: 0xca8a04 });
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 1.2 * blockSize;
-                } else if (count === 26) {
-                    // Twenty-Six: 4x6 apricot + 2 purple base blocks
-                    const cells = [];
-                    for (let c = 0; c < 4; c++) cells.push({ cx: c, cy: 0, col: 0x6b21a8, border: 0x4c1d95 });
-                    for (let r = 1; r <= 6; r++) {
-                        for (let c = 0; c < 4; c++) {
-                            if (r === 6 && (c === 0 || c === 3)) continue;
-                            cells.push({ cx: c, cy: r, col: 0xfdba74, border: 0xea580c });
-                        }
-                    }
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 3.6 * blockSize;
-                } else if (count === 27) {
-                    // Iconic 3x3x3 3D Cube Twenty-Seven!
-                    const cells = [];
-                    for (let r = 0; r < 3; r++) {
-                        for (let c = 0; c < 3; c++) {
-                            for (let d = -1; d <= 1; d++) {
-                                cells.push({ cx: c, cy: r, cz: d, col: 0xfdba74, border: 0xea580c });
-                            }
-                        }
-                    }
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 1.5 * blockSize;
-                } else if (count === 29) {
-                    // Twenty-Nine: 2x10 apricot + 9 three-tone grey column
-                    const cells = [];
-                    for (let r = 0; r < 10; r++) {
-                        for (let c = 0; c < 2; c++) cells.push({ cx: c, cy: r, col: 0xfdba74, border: 0xea580c });
-                    }
-                    for (let r = 0; r < 9; r++) cells.push({ cx: 2, cy: r, col: NB_COLORS[9][Math.floor(r / 3)], border: 0x4b5563 });
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 1.2 * blockSize;
-                } else if (count === 31) {
-                    // Thirty-One: 6x5 yellow array + 1 red block sticking out right
-                    const cells = [];
-                    for (let r = 0; r < 5; r++) {
-                        for (let c = 0; c < 6; c++) cells.push({ cx: c, cy: r, col: 0xfef08a, border: 0xca8a04 });
-                    }
-                    cells.push({ cx: 6, cy: 2, col: 0xef2323, border: 0x991b1b });
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 2.5 * blockSize;
-                } else if (count === 33) {
-                    // Thirty-Three: 3x11 yellow with 3x10 base + 3 on top
-                    const cells = [];
-                    for (let r = 0; r < 11; r++) {
-                        for (let c = 0; c < 3; c++) cells.push({ cx: c, cy: r, col: 0xfef08a, border: 0xca8a04 });
-                    }
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 4.5 * blockSize;
-                } else if (count === 34) {
-                    // Thirty-Four: 3x10 yellow + 4 green base
-                    const cells = [];
-                    for (let c = 0; c < 4; c++) cells.push({ cx: c, cy: 0, col: 0x22c55e, border: 0x15803d });
-                    for (let r = 1; r <= 10; r++) {
-                        for (let c = 0; c < 3; c++) cells.push({ cx: c, cy: r, col: 0xfef08a, border: 0xca8a04 });
-                    }
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 2.2 * blockSize;
-                } else if (count === 35) {
-                    // Thirty-Five: 5x7 yellow array!
-                    const cells = [];
-                    for (let r = 0; r < 7; r++) {
-                        for (let c = 0; c < 5; c++) cells.push({ cx: c, cy: r, col: 0xfef08a, border: 0xca8a04 });
-                    }
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 2.0 * blockSize;
-                } else if (count === 38) {
-                    // Thirty-Eight: 3x10 yellow + 8 pink top crown
-                    const cells = [];
-                    for (let r = 0; r < 10; r++) {
-                        for (let c = 0; c < 3; c++) cells.push({ cx: c, cy: r, col: 0xfef08a, border: 0xca8a04 });
-                    }
-                    for (let r = 10; r < 12; r++) {
-                        for (let c = 0; c < 4; c++) cells.push({ cx: c, cy: r, col: 0xec4899, border: 0xbe185d });
-                    }
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 5.2 * blockSize;
-                } else if (count === 44) {
-                    // Forty-Four: 4x11 pastel green super-rectangle!
-                    const cells = [];
-                    for (let r = 0; r < 11; r++) {
-                        for (let c = 0; c < 4; c++) cells.push({ cx: c, cy: r, col: 0x86efac, border: 0x16a34a });
-                    }
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 1.5 * blockSize;
-                } else if (count === 46) {
-                    // Forty-Six: 4x10 green + 6 purple base
-                    const cells = [];
-                    for (let c = 0; c < 6; c++) cells.push({ cx: c, cy: 0, col: 0x7e22ce, border: 0x4c1d95 });
-                    for (let r = 1; r <= 10; r++) {
-                        for (let c = 1; c <= 4; c++) cells.push({ cx: c, cy: r, col: 0x86efac, border: 0x16a34a });
-                    }
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 4.5 * blockSize;
-                } else if (count === 48) {
-                    // Forty-Eight: 6x8 super-rectangle (4 green cols + 1 white-red + 1 pink)!
-                    const cells = [];
-                    for (let r = 0; r < 8; r++) {
-                        for (let c = 0; c < 6; c++) {
-                            const col = c < 4 ? 0x86efac : (c === 4 ? 0xffffff : 0xec4899);
-                            const border = c < 4 ? 0x16a34a : (c === 4 ? 0xef2323 : 0xbe185d);
-                            cells.push({ cx: c, cy: r, col, border });
-                        }
-                    }
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 3.5 * blockSize;
-                } else if (count === 52) {
-                    // Fifty-Two: 4x13 tall sky-blue super-rectangle!
-                    const cells = [];
-                    for (let r = 0; r < 13; r++) {
-                        for (let c = 0; c < 4; c++) cells.push({ cx: c, cy: r, col: 0x7dd3fc, border: 0x0284c7 });
-                    }
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 8.5 * blockSize;
-                } else if (count === 54) {
-                    // Fifty-Four: 6x9 sky-blue super-rectangle!
-                    const cells = [];
-                    for (let r = 0; r < 9; r++) {
-                        for (let c = 0; c < 6; c++) cells.push({ cx: c, cy: r, col: 0x7dd3fc, border: 0x0284c7 });
-                    }
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 3.0 * blockSize;
-                } else if (count === 56) {
-                    // Fifty-Six: 7x8 sky-blue super-rectangle with purple top-right corner!
-                    const cells = [];
-                    for (let r = 0; r < 8; r++) {
-                        for (let c = 0; c < 7; c++) {
-                            const isCorner = r >= 6 && c >= 5;
-                            cells.push({ cx: c, cy: r, col: isCorner ? 0x7e22ce : 0x7dd3fc, border: isCorner ? 0x4c1d95 : 0x0284c7 });
-                        }
-                    }
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 4.5 * blockSize;
-                } else if (count === 58) {
-                    // Fifty-Eight: 5x10 sky-blue + 8 pink base row!
-                    const cells = [];
-                    for (let c = 0; c < 8; c++) cells.push({ cx: c, cy: 0, col: 0xec4899, border: 0xbe185d });
-                    for (let r = 1; r <= 10; r++) {
-                        for (let c = 1; c <= 5; c++) cells.push({ cx: c, cy: r, col: 0x7dd3fc, border: 0x0284c7 });
-                    }
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 2.2 * blockSize;
-                } else if (count === 62) {
-                    // Sixty-Two: 6x10 purple + 2 orange shoulder blocks!
-                    const cells = [];
-                    for (let r = 0; r < 10; r++) {
-                        for (let c = 0; c < 6; c++) cells.push({ cx: c, cy: r, col: 0xc084fc, border: 0x7e22ce });
-                    }
-                    cells.push({ cx: 2, cy: 10, col: 0xff7b00, border: 0xea580c });
-                    cells.push({ cx: 3, cy: 10, col: 0xff7b00, border: 0xea580c });
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 3.0 * blockSize;
-                } else if (count === 63) {
-                    // Sixty-Three: 7x9 purple super-rectangle!
-                    const cells = [];
-                    for (let r = 0; r < 9; r++) {
-                        for (let c = 0; c < 7; c++) cells.push({ cx: c, cy: r, col: 0xc084fc, border: 0x7e22ce });
-                    }
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 5.2 * blockSize;
-                } else if (count === 65) {
-                    // Sixty-Five: 5x13 tall purple super-rectangle!
-                    const cells = [];
-                    for (let r = 0; r < 13; r++) {
-                        for (let c = 0; c < 5; c++) cells.push({ cx: c, cy: r, col: 0xc084fc, border: 0x7e22ce });
-                    }
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 1.5 * blockSize;
-                } else if (count === 68) {
-                    // Sixty-Eight: 4x17 tall purple + pink top crown!
-                    const cells = [];
-                    for (let r = 0; r < 15; r++) {
-                        for (let c = 0; c < 4; c++) cells.push({ cx: c, cy: r, col: 0xc084fc, border: 0x7e22ce });
-                    }
-                    for (let r = 15; r < 17; r++) {
-                        for (let c = 0; c < 4; c++) cells.push({ cx: c, cy: r, col: 0xec4899, border: 0xbe185d });
-                    }
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 1.5 * blockSize;
-                } else if (count === 72) {
-                    // Seventy-Two: 8x9 pastel rainbow super-rectangle!
-                    const pal = DECADE_PALETTE[70];
-                    const cells = [];
-                    for (let r = 0; r < 9; r++) {
-                        for (let c = 0; c < 8; c++) {
-                            cells.push({ cx: c, cy: r, col: pal.rainbowCols[c % 7], border: pal.border });
-                        }
-                    }
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 5.5 * blockSize;
-                } else if (count === 74) {
-                    // Seventy-Four: Stepped rainbow + green crown!
-                    const pal = DECADE_PALETTE[70];
-                    const cells = [];
-                    for (let r = 0; r < 10; r++) {
-                        for (let c = 0; c < 7; c++) cells.push({ cx: c, cy: r, col: pal.rainbowCols[c % 7], border: pal.border });
-                    }
-                    for (let c = 1; c <= 4; c++) cells.push({ cx: c, cy: 10, col: 0x22c55e, border: 0x15803d });
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 5.0 * blockSize;
-                } else if (count === 75) {
-                    // Seventy-Five: L-shaped 70 rainbow + 5 sky-blue wing!
-                    const pal = DECADE_PALETTE[70];
-                    const cells = [];
-                    for (let r = 0; r < 10; r++) {
-                        for (let c = 0; c < 5; c++) cells.push({ cx: c, cy: r, col: pal.rainbowCols[c % 7], border: pal.border });
-                    }
-                    for (let r = 0; r < 5; r++) {
-                        for (let c = 5; c < 10; c++) cells.push({ cx: c, cy: r, col: 0x38bdf8, border: 0x0284c7 });
-                    }
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 5.2 * blockSize;
-                } else if (count === 76) {
-                    // Seventy-Six: 4x19 tall rainbow + purple column!
-                    const pal = DECADE_PALETTE[70];
-                    const cells = [];
-                    for (let r = 0; r < 19; r++) {
-                        for (let c = 0; c < 4; c++) cells.push({ cx: c, cy: r, col: pal.rainbowCols[(r + c) % 7], border: pal.border });
-                    }
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 1.5 * blockSize;
-                } else if (count === 84) {
-                    // Eighty-Four: 7x12 pastel pink super-rectangle!
-                    const cells = [];
-                    for (let r = 0; r < 12; r++) {
-                        for (let c = 0; c < 7; c++) cells.push({ cx: c, cy: r, col: 0xf9a8d4, border: 0xdb2777 });
-                    }
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 3.0 * blockSize;
-                } else if (count === 88) {
-                    // Eighty-Eight: 8x11 pastel pink super-rectangle!
-                    const cells = [];
-                    for (let r = 0; r < 11; r++) {
-                        for (let c = 0; c < 8; c++) cells.push({ cx: c, cy: r, col: 0xf9a8d4, border: 0xdb2777 });
-                    }
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 3.5 * blockSize;
-                } else if (count === 92) {
-                    // Ninety-Two: 4x23 tall grey super-column!
-                    const greys = [0xe5e7eb, 0xd1d5db, 0x9ca3af];
-                    const cells = [];
-                    for (let r = 0; r < 23; r++) {
-                        for (let c = 0; c < 4; c++) cells.push({ cx: c, cy: r, col: greys[Math.floor(r / 8) % 3], border: 0x4b5563 });
-                    }
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 1.5 * blockSize;
-                } else if (count === 94) {
-                    // Ninety-Four: 9x10 three-tone grey + 4 green top bar!
-                    const greys = [0xe5e7eb, 0xd1d5db, 0x9ca3af];
-                    const cells = [];
-                    for (let r = 0; r < 10; r++) {
-                        for (let c = 0; c < 9; c++) cells.push({ cx: c, cy: r, col: greys[Math.floor(r / 4) % 3], border: 0x4b5563 });
-                    }
-                    for (let c = 2; c <= 5; c++) cells.push({ cx: c, cy: 10, col: 0x22c55e, border: 0x15803d });
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 7.5 * blockSize;
-                } else if (count === 95) {
-                    // Ninety-Five: 9x10 three-tone grey + 5 sky-blue top bar!
-                    const greys = [0xe5e7eb, 0xd1d5db, 0x9ca3af];
-                    const cells = [];
-                    for (let r = 0; r < 10; r++) {
-                        for (let c = 0; c < 9; c++) cells.push({ cx: c, cy: r, col: greys[Math.floor(r / 4) % 3], border: 0x4b5563 });
-                    }
-                    for (let c = 0; c < 5; c++) cells.push({ cx: c, cy: 10, col: 0x38bdf8, border: 0x0284c7 });
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 3.0 * blockSize;
-                } else if (count === 96) {
-                    // Ninety-Six: 8x12 three-tone grey super-rectangle with purple corner!
-                    const greys = [0xe5e7eb, 0xd1d5db, 0x9ca3af];
-                    const cells = [];
-                    for (let r = 0; r < 12; r++) {
-                        for (let c = 0; c < 8; c++) {
-                            const isPurple = r >= 10 && c >= 5;
-                            cells.push({ cx: c, cy: r, col: isPurple ? 0x7e22ce : greys[Math.floor(r / 4) % 3], border: 0x4b5563 });
-                        }
-                    }
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 1.5 * blockSize;
-                } else if (count === 98) {
-                    // Ninety-Eight: 7x14 three-tone grey super-rectangle with pink/yellow top!
-                    const greys = [0xe5e7eb, 0xd1d5db, 0x9ca3af];
-                    const cells = [];
-                    for (let r = 0; r < 14; r++) {
-                        for (let c = 0; c < 7; c++) {
-                            const col = r === 13 ? 0xec4899 : (r === 12 ? 0xfef08a : greys[Math.floor(r / 4) % 3]);
-                            cells.push({ cx: c, cy: r, col, border: 0x4b5563 });
-                        }
-                    }
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 1.5 * blockSize;
-                } else if (squareLayouts[count]) {
-                    // Authentic NxN Square Numberblocks (16, 25, 49, 64, 81)
-                    const side = squareLayouts[count];
-                    const decade = Math.floor(count / 10) * 10;
-                    const pal = DECADE_PALETTE[decade];
-                    const cells = [];
-                    for (let r = 0; r < side; r++) {
-                        for (let c = 0; c < side; c++) {
-                            const isBottomAccent = (count === 16 || count === 25) && r === 0;
-                            const isCenterWindow = (count === 49 || count === 64 || count === 81) &&
-                                Math.abs(c - (side - 1) / 2) <= 1.1 && Math.abs(r - (side - 1) / 2) <= 1.1;
-                            cells.push({
-                                cx: c,
-                                cy: r,
-                                col: isBottomAccent ? (count === 16 ? 0x6b21a8 : 0x38bdf8) : (isCenterWindow ? 0x9ca3af : pal.main),
-                                border: pal.border
-                            });
-                        }
-                    }
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + (side * 0.45) * blockSize;
-                } else if (diamondLayouts[count]) {
-                    // Symmetrical Diamond arrays for 61 & 85!
-                    const rows = diamondLayouts[count];
-                    const decade = Math.floor(count / 10) * 10;
-                    const pal = DECADE_PALETTE[decade];
-                    const cells = [];
-                    rows.forEach((width, r) => {
-                        const startC = -(width - 1) / 2;
-                        for (let i = 0; i < width; i++) {
-                            cells.push({ cx: startC + i, cy: r, col: pal.main, border: pal.border });
-                        }
-                    });
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + (rows.length * 0.5) * blockSize;
-                } else if (stepSquadNums.includes(count)) {
-                    // Authentic Step Squad staircases (15, 21, 28, 36, 45, 55, 66, 78, 91)!
-                    const steps = stepSquadNums.indexOf(count) + 5; // 5..13 steps
-                    const decade = Math.floor(count / 10) * 10;
-                    const pal = DECADE_PALETTE[decade];
-                    const cells = [];
-                    for (let c = 0; c < steps; c++) {
-                        const colHeight = c + 1;
-                        for (let r = 0; r < colHeight; r++) {
-                            const col = pal.rainbowCols ? pal.rainbowCols[c % 7] : pal.main;
-                            cells.push({ cx: c, cy: r, col, border: pal.border });
-                        }
-                    }
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 1.5 * blockSize;
-                } else if (count === 17) {
-                    // Artist Seventeen (10 white-red + 7 rainbow palette)
-                    const cells = [];
-                    for (let r = 0; r < 5; r++) {
-                        for (let c = 0; c < 2; c++) cells.push({ cx: c, cy: r, col: 0xffffff, border: 0xef2323 });
-                    }
-                    for (let r = 0; r < 7; r++) {
-                        cells.push({ cx: 2, cy: r, col: NB_COLORS[7][r], border: false });
-                    }
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 1.6 * blockSize;
-                } else if (count === 24) {
-                    // Super-rectangle 4x6 Twenty-Four with green center stripe!
-                    const cells = [];
-                    for (let r = 0; r < 6; r++) {
-                        for (let c = 0; c < 4; c++) {
-                            const isMid = (c === 1 || c === 2) && r >= 1 && r <= 4;
-                            cells.push({ cx: c, cy: r, col: isMid ? 0x86efac : 0xfdba74, border: 0xea580c });
-                        }
-                    }
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 3.0 * blockSize;
-                } else if (count === 32) {
-                    // 4x8 Thirty-Two!
-                    const cells = [];
-                    for (let r = 0; r < 8; r++) {
-                        for (let c = 0; c < 4; c++) {
-                            cells.push({ cx: c, cy: r, col: 0xfef08a, border: 0xca8a04 });
-                        }
-                    }
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 3.5 * blockSize;
-                } else if (count === 42) {
-                    // 6x7 Forty-Two with brown explorer coat!
-                    const cells = [];
-                    for (let r = 0; r < 7; r++) {
-                        for (let c = 0; c < 6; c++) {
-                            const isCoat = r < 5;
-                            cells.push({ cx: c, cy: r, col: isCoat ? 0x78350f : 0x86efac, border: 0x16a34a });
-                        }
-                    }
-                    pushCenteredLayout(cells);
-                    customFaceY = legHeight + 5.3 * blockSize;
-                } else {
-                    // General Tens + Ones layout using exact pastel decade colors from the chart!
-                    const tens = Math.floor(count / 10);
-                    const ones = count % 10;
-                    const decade = tens * 10;
-                    const pal = DECADE_PALETTE[decade] || DECADE_PALETTE[10];
-
-                    // Compact grid width for large tens (e.g., 40=4x10, 50=5x10, 60=6x10, 70=7x10, 80=8x10, 90=9x10)
-                    const tenCols = tens;
-                    const unitList = ones > 0 ? getUnitPositions(ones) : [];
-                    const unitCols = ones > 0 ? Math.max(...unitList.map(u => u.cx)) + 1 : 0;
-                    const totalCols = tenCols + unitCols;
-                    const startX = -((totalCols - 1) * blockSize) / 2;
-
-                    for (let t = 0; t < tenCols; t++) {
-                        for (let r = 0; r < 10; r++) {
-                            let col = pal.main;
-                            if (pal.rainbowCols) {
-                                col = pal.rainbowCols[t % 7];
-                            } else if (decade === 90) {
-                                const greys = [0xe5e7eb, 0xd1d5db, 0x9ca3af];
-                                col = greys[Math.floor(r / 4) % 3];
-                            }
-                            blocks.push({
-                                x: startX + t * blockSize,
-                                y: legHeight + (r + 0.5) * blockSize,
-                                z: 0,
-                                color: col,
-                                redBorder: pal.border
-                            });
-                        }
-                    }
-
-                    unitList.forEach(u => {
-                        blocks.push({
-                            x: startX + (tenCols + u.cx) * blockSize,
-                            y: legHeight + (u.cy + 0.5) * blockSize,
-                            z: 0,
-                            color: u.col,
-                            redBorder: false
-                        });
-                    });
-
-                    this.visualWidth = totalCols * blockSize;
-                    this.visualHeight = 10 * blockSize + legHeight;
-                }
-
-                blocks.forEach(b => {
-                    const cube = createNumberBlockCube(b.color, b.redBorder, blockSize);
-                    cube.position.set(b.x, b.y, b.z);
-                    this.bodyContainer.add(cube);
-                });
-
-                // Signature Numberblock Accessories
-                if (count === 3 || count === 30) {
-                    const btnMat = new THREE.MeshStandardMaterial({ color: 0xef2323 });
-                    for (let i = 0; i < 3; i++) {
-                        const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.08, 16), btnMat);
-                        btn.rotation.x = Math.PI / 2;
-                        btn.position.set(0, legHeight + (i + 0.45) * blockSize, blockSize * 0.5);
-                        this.bodyContainer.add(btn);
-                    }
-                } else if (count === 6) {
-                    const pipMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-                } else if (count === 7 || count === 70 || count === 17 || count === 27 || count === 37 || count === 47 || count === 57 || count === 67 || count === 77 || count === 87 || count === 97) {
-                    NB_COLORS[7].forEach((c, idx) => {
-                        const tuft = new THREE.Mesh(
-                            new THREE.SphereGeometry(0.16, 10, 10),
-                            new THREE.MeshStandardMaterial({ color: c })
-                        );
-                        tuft.position.set((idx - 3) * 0.15, this.visualHeight + 0.08, 0);
-                        this.bodyContainer.add(tuft);
-                    });
-                } else if (count === 20 || count === 21 || count === 39 || count === 52 || count === 67 || count === 87) {
-                    // Signature bowler/explorer hat on 20, 21, 39, 52, 67 & 87!
-                    const hatMat = new THREE.MeshStandardMaterial({ color: (count === 21 || count === 39 || count === 87) ? 0x78350f : (count === 52 ? 0x1e293b : 0x581c87) });
-                    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.08, 16), hatMat);
-                    brim.position.set(0, this.visualHeight + 0.04, 0);
-                    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.30, 0.34, 16), hatMat);
-                    crown.position.set(0, this.visualHeight + 0.22, 0);
-                    this.bodyContainer.add(brim, crown);
-                } else if (count === 14) {
-                    // Fourteen's green skater helmet!
-                    const helmet = new THREE.Mesh(
-                        new THREE.SphereGeometry(0.56, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2),
-                        new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.3 })
-                    );
-                    helmet.position.set(0, this.visualHeight - 0.04, 0);
-                    this.bodyContainer.add(helmet);
-                }
-
-                // Expressive Face
-                const face = createNumberblockFace(count);
-                let faceY = customFaceY !== null ? customFaceY : (this.visualHeight - blockSize * 0.65);
-                if (customFaceY === null) {
-                    if (count === 1) faceY = legHeight + blockSize * 0.5;
-                    else if (count === 6) faceY = legHeight + blockSize * 2.45;
-                    else if (count === 100) faceY = legHeight + blockSize * 5.2;
-                    else if (count >= 20) faceY = legHeight + blockSize * 3.2;
-                    else if (count > 10) faceY = legHeight + blockSize * 6.5;
-                }
-
-                const faceScale = count === 100 ? 2.6 : (count >= 20 ? 1.45 : (count >= 10 ? 1.25 : 1.0));
-                face.scale.set(faceScale, faceScale, 1);
-                face.position.set(0, faceY, customFaceZ !== null ? customFaceZ : blockSize * 0.51);
-                this.bodyContainer.add(face);
-
-                // Limbs
-                const rem = count % 10;
-                const decade = Math.floor(count / 10) * 10;
-                const pal = DECADE_PALETTE[decade];
-                const limbColor = count === 100 ? 0xef2323 : (rem === 0 && pal ? pal.accent : (Array.isArray(NB_COLORS[rem]) ? 0xef2323 : NB_COLORS[rem]));
-                const limbMat = new THREE.MeshStandardMaterial({ color: limbColor, roughness: 0.4 });
-
-                const legGeom = new THREE.CylinderGeometry(0.11, 0.13, legHeight, 10);
-                const legSpread = Math.min(this.visualWidth * 0.32, 2.2);
-
-                this.leftLeg = new THREE.Mesh(legGeom, limbMat);
-                this.leftLeg.position.set(-legSpread, legHeight / 2, 0);
-                this.rightLeg = new THREE.Mesh(legGeom, limbMat);
-                this.rightLeg.position.set(legSpread, legHeight / 2, 0);
-
-                const armLen = count >= 10 ? 0.85 : 0.55;
-                const armGeom = new THREE.CylinderGeometry(0.09, 0.09, armLen, 10);
-                const armY = Math.min(this.visualHeight * 0.55, legHeight + blockSize * 4.5);
-
-                this.leftArm = new THREE.Mesh(armGeom, limbMat);
-                this.leftArm.position.set(-this.visualWidth * 0.5 - 0.18, armY, 0);
-                this.leftArm.rotation.z = 0.45;
-
-                this.rightArm = new THREE.Mesh(armGeom, limbMat);
-                this.rightArm.position.set(this.visualWidth * 0.5 + 0.18, armY, 0);
-                this.rightArm.rotation.z = -0.45;
-
-                if (count === 5 || count === 10 || count === 100) {
-                    const gloveMat = new THREE.MeshStandardMaterial({ color: count === 5 ? 0x0284c7 : 0xef2323 });
-                    if (count !== 5) {
-                        const gL = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 10), gloveMat);
-                        gL.position.y = -armLen * 0.5;
-                        this.leftArm.add(gL);
-                    }
-                    const gR = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 10), gloveMat);
-                    gR.position.y = -armLen * 0.5;
-                    this.rightArm.add(gR);
-                }
-
-                this.bodyContainer.add(this.leftLeg, this.rightLeg, this.leftArm, this.rightArm);
-
-                const spriteScale = count >= 100 ? 3.2 : (count >= 10 ? 2.1 : 1.75);
-                this.numberlingSprite.scale.set(spriteScale, spriteScale * 0.625, 1);
-                this.numberlingSprite.position.set(0, this.visualHeight + (count >= 100 ? 1.55 : 0.95), 0);
-
-                this.bounceAnim = 1.0;
-            }
-
-            jump() {
-                if (this.jumpsUsed < this.maxJumps) {
-                    this.jumpsUsed++;
-                    const boost = this.jumpsUsed === 1 ? 16.5 : (this.jumpsUsed === 2 ? 18.0 : 20.5);
-                    this.vel.y = boost;
-                    this.isGrounded = false;
-                    this.bounceAnim = 0.65;
-                    if (this.jumpsUsed === 3) {
-                        this.tripleFlipAngle = Math.PI * 2;
-                        spawnCollectParticles(this.pos, 0xffd500, 14);
-                    } else if (this.jumpsUsed === 2) {
-                        spawnCollectParticles(this.pos, 0x22c55e, 8);
-                    }
-                    sfx.playJump(this.jumpsUsed);
-                    updateJumpDots(this.jumpsUsed);
-                }
-            }
-
-            checkCollisionAt(nx, ny, nz) {
-                const halfW = Math.min(this.visualWidth * 0.34, 1.35);
-                const halfD = 0.42;
-                const height = Math.max(0.9, this.visualHeight);
-
-                for (let i = 0; i < colliders.length; i++) {
-                    const b = colliders[i];
-                    if (ny + height > b.minY + 0.08 && ny < b.maxY - 0.08) {
-                        if (nx + halfW > b.minX && nx - halfW < b.maxX &&
-                            nz + halfD > b.minZ && nz - halfD < b.maxZ) {
-                            return true;
-                        }
-                    }
-                }
-                return false;
-            }
-
-            update(dt, moveDir, isSprinting, time) {
-                const baseSpeed = 14.5;
-                const speed = isSprinting ? baseSpeed * 1.65 : baseSpeed;
-
-                if (moveDir.lengthSq() > 0.001) {
-                    const targetYaw = Math.atan2(moveDir.x, moveDir.z);
-                    let diff = targetYaw - this.rotationY;
-                    while (diff > Math.PI) diff -= Math.PI * 2;
-                    while (diff < -Math.PI) diff += Math.PI * 2;
-                    this.rotationY += diff * Math.min(1, 14 * dt);
-
-                    const nextX = Math.max(-WORLD_HALF_X + 3, Math.min(WORLD_HALF_X - 3, this.pos.x + moveDir.x * speed * dt));
-                    if (!this.checkCollisionAt(nextX, this.pos.y, this.pos.z)) {
-                        this.pos.x = nextX;
-                    }
-
-                    const nextZ = Math.max(-WORLD_HALF_Z + 3, Math.min(WORLD_HALF_Z - 3, this.pos.z + moveDir.z * speed * dt));
-                    if (!this.checkCollisionAt(this.pos.x, this.pos.y, nextZ)) {
-                        this.pos.z = nextZ;
-                    }
-
-                    this.walkCycle += dt * (isSprinting ? 16 : 11);
-                    this.stepTimer += dt * (isSprinting ? 1.6 : 1.0);
-                    if (this.isGrounded && this.stepTimer > 0.34) {
-                        this.stepTimer = 0;
-                        sfx.playFootstep(isSprinting);
-                    }
-                } else {
-                    this.walkCycle = 0;
-                }
-
-                // Gravity & Vertical Platform Collision
-                this.vel.y -= 42 * dt;
-                const prevY = this.pos.y;
-                this.pos.y += this.vel.y * dt;
-
-                let supportY = 0;
-                const halfW = Math.min(this.visualWidth * 0.34, 1.35);
-                const halfD = 0.42;
-
-                for (let i = 0; i < colliders.length; i++) {
-                    const b = colliders[i];
-                    if (this.pos.x + halfW > b.minX && this.pos.x - halfW < b.maxX &&
-                        this.pos.z + halfD > b.minZ && this.pos.z - halfD < b.maxZ) {
-                        if (prevY >= b.maxY - 0.35 && this.pos.y <= b.maxY && this.vel.y <= 0) {
-                            supportY = Math.max(supportY, b.maxY);
-                        }
-                    }
-                }
-
-                if (this.pos.y <= supportY) {
-                    this.pos.y = supportY;
-                    this.vel.y = 0;
-                    if (!this.isGrounded) {
-                        this.isGrounded = true;
-                        this.jumpsUsed = 0;
-                        this.tripleFlipAngle = 0;
-                        updateJumpDots(0);
-                    }
-                } else {
-                    this.isGrounded = false;
-                }
-
-                // Limb Swing & Squash/Stretch Animation
-                const swing = Math.sin(this.walkCycle) * 0.55;
-                if (this.leftLeg && this.rightLeg) {
-                    this.leftLeg.rotation.x = swing;
-                    this.rightLeg.rotation.x = -swing;
-                }
-                if (this.leftArm && this.rightArm) {
-                    this.leftArm.rotation.x = -swing * 0.8;
-                    this.rightArm.rotation.x = swing * 0.8;
-                }
-
-                if (this.bounceAnim > 0) {
-                    this.bounceAnim = Math.max(0, this.bounceAnim - dt * 3.2);
-                    const s = 1 + Math.sin(this.bounceAnim * Math.PI) * 0.16;
-                    this.bodyContainer.scale.set(2 - s, s, 2 - s);
-                } else {
-                    const idleBreath = 1 + Math.sin(time * 3.5) * 0.015;
-                    this.bodyContainer.scale.set(1, idleBreath, 1);
-                }
-
-                if (this.tripleFlipAngle > 0) {
-                    this.tripleFlipAngle = Math.max(0, this.tripleFlipAngle - dt * 11.5);
-                    this.bodyContainer.rotation.x = this.tripleFlipAngle;
-                } else {
-                    this.bodyContainer.rotation.x = 0;
-                }
-
-                this.root.position.copy(this.pos);
-                this.bodyContainer.rotation.y = this.rotationY;
-            }
-        }
-
-        // --- 6. GPU-INSTANCED 1,999 HIDING NUMBERBLOCK ONES & SPATIAL HASH GRID ---
-        const TOTAL_HIDING_ONES = 1999;
+        // Hiding Ones (1,999 total)
         const hidingOnes = [];
-        const spatialBuckets = new Map();
-        const SPATIAL_CELL_SIZE = 32;
-        const oneNumberlingTex = createNumberlingTexture(1);
-        let pulseSparkleTimer = 0;
-        let pulseCooldown = 0;
-        let giggleSoundCooldown = 0;
-        let totalOnesCollected = 0;
-        let hasCelebrated1999 = false;
+        const hidingGroup = new THREE.Group();
+        scene.add(hidingGroup);
 
-        // Shared GPU InstancedMeshes for all 1,999 Numberblock Ones (60 FPS!)
-        let instBodyMesh = null;
-        let instBorderMesh = null;
-        let instScleraMesh = null;
-        let instPupilMesh = null;
-        let instMouthMesh = null;
-        let instLimbMesh = null;
-        let instNumberlingMesh = null;
-        let instSparkleMesh = null;
+        // Runaway Ones spawned when bumping into obstacles
+        const runawayOnes = [];
+        const runawayGroup = new THREE.Group();
+        scene.add(runawayGroup);
 
-        const _dummy = new THREE.Object3D();
-        const _zeroMatrix = new THREE.Matrix4().makeScale(0, 0, 0);
+        const oneCubeGeom = new THREE.BoxGeometry(2.2, 2.2, 2.2);
+        const oneMat = new THREE.MeshStandardMaterial({ color: 0xef2323, roughness: 0.25 });
+        const runawayMat = new THREE.MeshStandardMaterial({ color: 0xffb703, emissive: 0xd97706, emissiveIntensity: 0.25, roughness: 0.25 });
 
-        function initInstancedOneMeshes() {
-            if (instBodyMesh) return;
-
-            // 1. Red Cube Body
-            instBodyMesh = new THREE.InstancedMesh(
-                new THREE.BoxGeometry(0.84, 0.84, 0.84),
-                new THREE.MeshStandardMaterial({ color: NB_COLORS[1], roughness: 0.25, metalness: 0.04 }),
-                TOTAL_HIDING_ONES
-            );
-            instBodyMesh.castShadow = true;
-            instBodyMesh.receiveShadow = true;
-
-            // 2. Crisp Dark Outline Frame
-            instBorderMesh = new THREE.InstancedMesh(
-                new THREE.BoxGeometry(0.865, 0.865, 0.865),
-                new THREE.MeshBasicMaterial({ color: 0x7f1d1d, wireframe: true }),
-                TOTAL_HIDING_ONES
-            );
-
-            // 3. Single Center White Eye Sclera
-            const scleraGeom = new THREE.CylinderGeometry(0.18, 0.18, 0.04, 16);
-            scleraGeom.rotateX(Math.PI / 2);
-            instScleraMesh = new THREE.InstancedMesh(
-                scleraGeom,
-                new THREE.MeshBasicMaterial({ color: 0xffffff }),
-                TOTAL_HIDING_ONES
-            );
-
-            // 4. Single Center Black Pupil
-            const pupilGeom = new THREE.CylinderGeometry(0.095, 0.095, 0.05, 14);
-            pupilGeom.rotateX(Math.PI / 2);
-            instPupilMesh = new THREE.InstancedMesh(
-                pupilGeom,
-                new THREE.MeshBasicMaterial({ color: 0x111827 }),
-                TOTAL_HIDING_ONES
-            );
-
-            // 5. Smiling Mouth
-            const mouthGeom = new THREE.BoxGeometry(0.26, 0.08, 0.04);
-            instMouthMesh = new THREE.InstancedMesh(
-                mouthGeom,
-                new THREE.MeshBasicMaterial({ color: 0x450a0a }),
-                TOTAL_HIDING_ONES
-            );
-
-            // 6. Limbs & Feet (2 instances per One -> 2 * TOTAL_HIDING_ONES)
-            const limbGeom = new THREE.CylinderGeometry(0.075, 0.095, 0.30, 8);
-            instLimbMesh = new THREE.InstancedMesh(
-                limbGeom,
-                new THREE.MeshStandardMaterial({ color: NB_COLORS[1], roughness: 0.4 }),
-                TOTAL_HIDING_ONES * 2
-            );
-
-            // 7. Floating Red "1" Numberling Billboard
-            instNumberlingMesh = new THREE.InstancedMesh(
-                new THREE.PlaneGeometry(1.15, 0.72),
-                new THREE.MeshBasicMaterial({ map: oneNumberlingTex, transparent: true, alphaTest: 0.15, side: THREE.DoubleSide }),
-                TOTAL_HIDING_ONES
-            );
-
-            // 8. Radar Sparkle Ring & Beam
-            const ringGeom = new THREE.RingGeometry(0.65, 1.05, 18);
-            ringGeom.rotateX(-Math.PI / 2);
-            instSparkleMesh = new THREE.InstancedMesh(
-                ringGeom,
-                new THREE.MeshBasicMaterial({ color: 0xfef08a, side: THREE.DoubleSide }),
-                TOTAL_HIDING_ONES
-            );
-
-            [
-                instBodyMesh,
-                instBorderMesh,
-                instScleraMesh,
-                instPupilMesh,
-                instMouthMesh,
-                instLimbMesh,
-                instNumberlingMesh,
-                instSparkleMesh
-            ].forEach(m => {
-                m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-                m.frustumCulled = false;
-                scene.add(m);
-            });
-        }
-
-        function updateSingleOneMatrices(idx, x, y, z, rotY, showNumberling, showSparkle, time) {
-            // Body & Outline
-            _dummy.position.set(x, y + 0.68, z);
-            _dummy.rotation.set(0, rotY, 0);
-            _dummy.scale.set(1, 1, 1);
-            _dummy.updateMatrix();
-            instBodyMesh.setMatrixAt(idx, _dummy.matrix);
-            instBorderMesh.setMatrixAt(idx, _dummy.matrix);
-
-            const sinY = Math.sin(rotY);
-            const cosY = Math.cos(rotY);
-
-            // Eye Sclera (front face z + 0.43)
-            _dummy.position.set(x + sinY * 0.43, y + 0.78, z + cosY * 0.43);
-            _dummy.rotation.set(0, rotY, 0);
-            _dummy.scale.set(1, 1, 1);
-            _dummy.updateMatrix();
-            instScleraMesh.setMatrixAt(idx, _dummy.matrix);
-
-            // Eye Pupil (front face z + 0.445)
-            _dummy.position.set(x + sinY * 0.445 + cosY * 0.02, y + 0.79, z + cosY * 0.445 - sinY * 0.02);
-            _dummy.updateMatrix();
-            instPupilMesh.setMatrixAt(idx, _dummy.matrix);
-
-            // Mouth (front face z + 0.43)
-            _dummy.position.set(x + sinY * 0.43, y + 0.52, z + cosY * 0.43);
-            _dummy.updateMatrix();
-            instMouthMesh.setMatrixAt(idx, _dummy.matrix);
-
-            // Left & Right Legs
-            _dummy.position.set(x - cosY * 0.18, y + 0.15, z + sinY * 0.18);
-            _dummy.updateMatrix();
-            instLimbMesh.setMatrixAt(idx * 2, _dummy.matrix);
-
-            _dummy.position.set(x + cosY * 0.18, y + 0.15, z - sinY * 0.18);
-            _dummy.updateMatrix();
-            instLimbMesh.setMatrixAt(idx * 2 + 1, _dummy.matrix);
-
-            // Floating Numberling (only visible when near player so distant ones stay sneaky!)
-            if (showNumberling) {
-                _dummy.position.set(x, y + 1.52, z);
-                _dummy.rotation.set(0, cameraYaw, 0);
-                _dummy.scale.set(1, 1, 1);
-                _dummy.updateMatrix();
-                instNumberlingMesh.setMatrixAt(idx, _dummy.matrix);
-            } else {
-                instNumberlingMesh.setMatrixAt(idx, _zeroMatrix);
-            }
-
-            // Giggle Radar Sparkle Ring
-            if (showSparkle) {
-                const pulseScale = 1.0 + Math.sin(time * 9 + idx) * 0.28;
-                _dummy.position.set(x, y + 0.16, z);
-                _dummy.rotation.set(0, time * 2, 0);
-                _dummy.scale.set(pulseScale, 1, pulseScale);
-                _dummy.updateMatrix();
-                instSparkleMesh.setMatrixAt(idx, _dummy.matrix);
-            } else {
-                instSparkleMesh.setMatrixAt(idx, _zeroMatrix);
-            }
-        }
-
-        function hideOneInstance(idx) {
-            instBodyMesh.setMatrixAt(idx, _zeroMatrix);
-            instBorderMesh.setMatrixAt(idx, _zeroMatrix);
-            instScleraMesh.setMatrixAt(idx, _zeroMatrix);
-            instPupilMesh.setMatrixAt(idx, _zeroMatrix);
-            instMouthMesh.setMatrixAt(idx, _zeroMatrix);
-            instLimbMesh.setMatrixAt(idx * 2, _zeroMatrix);
-            instLimbMesh.setMatrixAt(idx * 2 + 1, _zeroMatrix);
-            instNumberlingMesh.setMatrixAt(idx, _zeroMatrix);
-            instSparkleMesh.setMatrixAt(idx, _zeroMatrix);
-            markOneInstancesDirty();
-        }
-
-        function markOneInstancesDirty() {
-            instBodyMesh.instanceMatrix.needsUpdate = true;
-            instBorderMesh.instanceMatrix.needsUpdate = true;
-            instScleraMesh.instanceMatrix.needsUpdate = true;
-            instPupilMesh.instanceMatrix.needsUpdate = true;
-            instMouthMesh.instanceMatrix.needsUpdate = true;
-            instLimbMesh.instanceMatrix.needsUpdate = true;
-            instNumberlingMesh.instanceMatrix.needsUpdate = true;
-            instSparkleMesh.instanceMatrix.needsUpdate = true;
-        }
-
-        function getSpatialKey(x, z) {
-            return `${Math.floor(x / SPATIAL_CELL_SIZE)},${Math.floor(z / SPATIAL_CELL_SIZE)}`;
-        }
-
-        function isPointInsideCollider(x, y, z, pad = 0.7) {
-            for (let i = 0; i < colliders.length; i++) {
-                const b = colliders[i];
-                if (y + 1.0 > b.minY + 0.05 && y < b.maxY - 0.05) {
-                    if (x + pad > b.minX && x - pad < b.maxX &&
-                        z + pad > b.minZ && z - pad < b.maxZ) {
-                        return true;
-                    }
-                }
-            }
-            return false;
-        }
-
-        function spawnAll1999HidingOnes() {
-            initInstancedOneMeshes();
+        function spawnAllHidingOnes() {
             hidingOnes.length = 0;
-            spatialBuckets.clear();
-            ZONES.forEach(z => { z.total = 0; z.found = 0; });
-
-            let seed = 421999;
-            function nextRand() {
-                seed = (seed * 1664525 + 1013904223) % 4294967296;
-                return seed / 4294967296;
+            while (hidingGroup.children.length > 0) {
+                hidingGroup.remove(hidingGroup.children[0]);
             }
 
-            const spots = [];
+            let seed = 424242;
+            function rand() {
+                seed = (seed * 48271) % 2147483647;
+                return (seed - 1) / 2147483646;
+            }
 
-            // 1. Add all curated landmark secret spots
-            curatedHidingSpots.forEach(s => {
-                spots.push({
-                    x: s.x,
-                    y: s.y,
-                    z: s.z,
-                    zone: s.zone,
-                    hintTag: s.hintTag
-                });
+            let idCounter = 1;
+            ZONES.forEach(zDef => {
+                for (let i = 0; i < zDef.count; i++) {
+                    const x = zDef.xMin + 35 + rand() * (zDef.xMax - zDef.xMin - 70);
+                    const z = zDef.zMin + 35 + rand() * (zDef.zMax - zDef.zMin - 70);
+                    const mesh = new THREE.Mesh(oneCubeGeom, oneMat);
+                    mesh.position.set(x, 1.2, z);
+                    mesh.castShadow = true;
+                    hidingGroup.add(mesh);
+                    hidingOnes.push({
+                        id: idCounter++,
+                        zoneId: zDef.id,
+                        x,
+                        z,
+                        collected: false,
+                        mesh,
+                        phase: rand() * Math.PI * 2
+                    });
+                }
             });
-
-            // 2. Build 2,400 dense cover props (thick bushes, boulders, crates) across the 3456x3458 world
-            const coverSpots = [];
-            for (let d = 0; d < 2400; d++) {
-                const rx = (nextRand() - 0.5) * (WORLD_WIDTH - 45);
-                const rz = (nextRand() - 0.5) * (WORLD_DEPTH - 45);
-                if (Math.hypot(rx, rz - 8) < 40) continue;
-                if (isPointInsideCollider(rx, 0, rz, 3.2)) continue;
-
-                const propType = d % 3;
-                if (propType === 0) {
-                    addBoulder(rx, rz, 4.2, 3.4, 4.2);
-                    const offsets = [[-2.3, -0.35], [2.3, 0.35], [0, -2.3]];
-                    offsets.forEach(([ox, oz]) => {
-                        if (!isPointInsideCollider(rx + ox, 0, rz + oz, 0.65)) {
-                            coverSpots.push({ x: rx + ox, y: 0, z: rz + oz, zone: getZoneAt(rx, rz), hintTag: 'Tucked Behind Boulder' });
-                        }
-                    });
-                } else if (propType === 1) {
-                    addBush(rx, rz, 1.75);
-                    const offsets = [[-0.95, -0.85], [0.95, -0.85], [0, -1.15]];
-                    offsets.forEach(([ox, oz]) => {
-                        if (!isPointInsideCollider(rx + ox, 0, rz + oz, 0.65)) {
-                            coverSpots.push({ x: rx + ox, y: 0, z: rz + oz, zone: getZoneAt(rx, rz), hintTag: 'Deep Inside Bush' });
-                        }
-                    });
-                } else {
-                    addSolidBox(rx, 1.55, rz, 3.8, 3.1, 3.8, 0xd97706, { borderColor: 0x78350f });
-                    const offsets = [[-2.15, -0.4], [2.15, 0.4], [0.2, -2.15]];
-                    offsets.forEach(([ox, oz]) => {
-                        if (!isPointInsideCollider(rx + ox, 0, rz + oz, 0.65)) {
-                            coverSpots.push({ x: rx + ox, y: 0, z: rz + oz, zone: getZoneAt(rx, rz), hintTag: 'Hidden Behind Crate' });
-                        }
-                    });
-                }
-            }
-
-            // 3. Fill remaining spots strictly behind cover or on high rooftops/mesas
-            let safety = 0;
-            while (spots.length + coverSpots.length < TOTAL_HIDING_ONES && safety < 90000) {
-                safety++;
-                if (coverSpots.length > 0 && nextRand() < 0.92) {
-                    spots.push(coverSpots.pop());
-                    continue;
-                }
-
-                const x = (nextRand() - 0.5) * (WORLD_WIDTH - 36);
-                const z = (nextRand() - 0.5) * (WORLD_DEPTH - 36);
-                if (Math.hypot(x, z - 8) < 42) continue;
-
-                let y = 0;
-                let validHardSpot = false;
-                for (let i = 0; i < colliders.length; i++) {
-                    const b = colliders[i];
-                    if (x + 0.75 > b.minX && x - 0.75 < b.maxX && z + 0.75 > b.minZ && z - 0.75 < b.maxZ) {
-                        if (b.maxY >= 4.0 && b.maxY <= 20.5) {
-                            y = Math.max(y, b.maxY);
-                            validHardSpot = true;
-                        } else {
-                            validHardSpot = false;
-                            break;
-                        }
-                    }
-                }
-                if (!validHardSpot) continue;
-                if (isPointInsideCollider(x, y, z, 0.75)) continue;
-
-                spots.push({
-                    x,
-                    y,
-                    z,
-                    zone: getZoneAt(x, z),
-                    hintTag: 'High Rooftop Perch'
-                });
-            }
-
-            while (spots.length < TOTAL_HIDING_ONES && coverSpots.length > 0) {
-                spots.push(coverSpots.pop());
-            }
-
-            const exact1999 = spots.slice(0, TOTAL_HIDING_ONES);
-            exact1999.forEach((spot, idx) => {
-                spot.zone.total++;
-                const awayYaw = Math.atan2(spot.x, spot.z);
-                const item = {
-                    idx,
-                    baseX: spot.x,
-                    baseY: spot.y,
-                    baseZ: spot.z,
-                    baseRotY: awayYaw,
-                    zone: spot.zone,
-                    hintTag: spot.hintTag,
-                    phase: (idx % 64) * 0.25,
-                    collected: false
-                };
-                hidingOnes.push(item);
-
-                const key = getSpatialKey(spot.x, spot.z);
-                if (!spatialBuckets.has(key)) spatialBuckets.set(key, []);
-                spatialBuckets.get(key).push(item);
-
-                updateSingleOneMatrices(idx, spot.x, spot.y, spot.z, awayYaw, false, false, 0);
-            });
-
-            markOneInstancesDirty();
-            renderZoneTracker();
         }
-        window.spawnAll1999HidingOnes = spawnAll1999HidingOnes;
 
-        // --- 7. PARTICLE BURSTS & CELEBRATION CONFETTI ---
-        const particles = [];
+        function spawnRunawayOnes(amount) {
+            let seed = Date.now() % 2147483647;
+            function rand() {
+                seed = (seed * 16807) % 2147483647;
+                return (seed - 1) / 2147483646;
+            }
 
-        function spawnCollectParticles(pos, colorHex = 0xef2323, amount = 18) {
-            const geom = new THREE.BoxGeometry(0.24, 0.24, 0.24);
             for (let i = 0; i < amount; i++) {
-                const mat = new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? colorHex : 0xffd500 });
-                const mesh = new THREE.Mesh(geom, mat);
-                mesh.position.copy(pos);
-                mesh.position.y += 0.9;
-                scene.add(mesh);
+                const angle = rand() * Math.PI * 2;
+                const dist = 35 + rand() * 85;
+                const pos = clampToWorld(player.x + Math.cos(angle) * dist, player.z + Math.sin(angle) * dist, 40);
+                const mesh = new THREE.Mesh(oneCubeGeom, runawayMat);
+                mesh.position.set(pos.x, 1.4, pos.z);
+                mesh.scale.setScalar(1.25);
+                mesh.castShadow = true;
+                runawayGroup.add(mesh);
 
-                const angle = Math.random() * Math.PI * 2;
-                const spd = 3 + Math.random() * 6;
-                particles.push({
+                const roamAngle = rand() * Math.PI * 2;
+                runawayOnes.push({
+                    x: pos.x,
+                    z: pos.z,
+                    vx: Math.cos(roamAngle) * 26,
+                    vz: Math.sin(roamAngle) * 26,
                     mesh,
-                    vel: new THREE.Vector3(Math.cos(angle) * spd, 5 + Math.random() * 6, Math.sin(angle) * spd),
-                    life: 0.75 + Math.random() * 0.35
+                    fleeTimer: 0,
+                    phase: rand() * Math.PI * 2
                 });
             }
+            updateRunawaysHud();
         }
 
-        function spawn100Fireworks(centerPos) {
-            const rainbow = [0xef2323, 0xff7b00, 0xffd500, 0x22c55e, 0x29b6f6, 0x7e22ce, 0xec4899];
-            for (let i = 0; i < 85; i++) {
-                const geom = new THREE.BoxGeometry(0.42, 0.42, 0.42);
-                const mat = new THREE.MeshBasicMaterial({ color: rainbow[i % rainbow.length] });
-                const mesh = new THREE.Mesh(geom, mat);
-                mesh.position.set(
-                    centerPos.x + (Math.random() - 0.5) * 8,
-                    centerPos.y + 4 + Math.random() * 5,
-                    centerPos.z + (Math.random() - 0.5) * 8
-                );
-                scene.add(mesh);
-
-                const angle = Math.random() * Math.PI * 2;
-                const spd = 4 + Math.random() * 11;
-                particles.push({
-                    mesh,
-                    vel: new THREE.Vector3(Math.cos(angle) * spd, 9 + Math.random() * 10, Math.sin(angle) * spd),
-                    life: 1.8 + Math.random() * 1.1
-                });
+        function clearRunawayOnes() {
+            runawayOnes.length = 0;
+            while (runawayGroup.children.length > 0) {
+                runawayGroup.remove(runawayGroup.children[0]);
             }
+            updateRunawaysHud();
         }
 
-        // --- 8. UI, ZONE TRACKER & HUD UPDATES ---
+        // --- 5. PLAYER & GAME STATE ---
+        const state = {
+            started: false,
+            mapOpen: false,
+            celebrating: false,
+            count: 1,
+            onesFound: 0,
+            bumpCooldown: 0,
+            pulseTimer: 0,
+            giggleTimer: 2.5
+        };
+
+        const player = {
+            x: 0,
+            y: 0,
+            z: 0,
+            vx: 0,
+            vy: 0,
+            vz: 0,
+            yaw: 0,
+            jumpsUsed: 0,
+            maxJumps: 3,
+            onGround: true,
+            stepAccum: 0,
+            mesh: buildNumberblockCharacter(1)
+        };
+        player.mesh.position.set(0, 0, 0);
+        scene.add(player.mesh);
+
+        function rebuildPlayerMesh() {
+            scene.remove(player.mesh);
+            player.mesh = buildNumberblockCharacter(state.count);
+            player.mesh.position.set(player.x, player.y, player.z);
+            player.mesh.rotation.y = player.yaw;
+            scene.add(player.mesh);
+        }
+
+        // --- 6. UI & FLOATING POPUPS ---
         const hudCountEl = document.getElementById('hud-count');
         const hudOnesFoundEl = document.getElementById('hud-ones-found');
+        const hudRunawaysCountEl = document.getElementById('hud-runaways-count');
         const hudBadgeEl = document.getElementById('hud-numberling-badge');
         const hudZoneBadgeEl = document.getElementById('hud-zone-badge');
         const equationPillEl = document.getElementById('equation-pill');
         const pulsePillEl = document.getElementById('pulse-pill');
-        const hundredGridEl = document.getElementById('hundred-grid');
-        const zoneTrackerBodyEl = document.getElementById('zone-tracker-body');
         const zonesRemainingTotalEl = document.getElementById('zones-remaining-total');
+        const zoneTrackerBodyEl = document.getElementById('zone-tracker-body');
+        const hundredGridEl = document.getElementById('hundred-grid');
+        const jumpDotsEl = document.getElementById('jump-dots');
         const floatingEffectsEl = document.getElementById('floating-effects');
-        const victoryModalEl = document.getElementById('victory-modal');
+        const mapModalEl = document.getElementById('map-modal');
+        const mapCanvas = document.getElementById('world-map-canvas');
+        const mapCtx = mapCanvas.getContext('2d');
 
-        const gridCells = [];
-        function initHundredGrid() {
-            hundredGridEl.innerHTML = '';
-            gridCells.length = 0;
-            for (let row = 9; row >= 0; row--) {
-                for (let col = 0; col < 10; col++) {
-                    const num = row * 10 + col + 1;
-                    const cell = document.createElement('div');
-                    cell.className = 'hundred-cell bg-white/80 border border-slate-300';
-                    hundredGridEl.appendChild(cell);
-                    gridCells[num] = cell;
-                }
-            }
+        // Build 10x10 Hundred Square
+        const hundredCells = [];
+        for (let i = 0; i < 100; i++) {
+            const cell = document.createElement('div');
+            cell.className = 'hundred-cell bg-white';
+            hundredGridEl.appendChild(cell);
+            hundredCells.push(cell);
         }
 
-        function renderZoneTracker() {
-            let totalLeft = 0;
-            zoneTrackerBodyEl.innerHTML = ZONES.map(z => {
-                const rem = z.total - z.found;
-                totalLeft += rem;
-                const done = rem === 0;
-                return `
-                    <div class="flex items-center justify-between px-2 py-1 rounded-xl ${done ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-50 text-slate-700'} border ${done ? 'border-emerald-200' : 'border-slate-200'}">
-                        <span class="font-semibold truncate pr-2">${z.icon} ${z.name}</span>
-                        <span class="font-bold shrink-0 ${done ? 'text-emerald-600' : 'text-red-500'}">
-                            ${done ? '✅ Done' : `${z.found}/${z.total}`}
-                        </span>
-                    </div>
-                `;
-            }).join('');
-            zonesRemainingTotalEl.textContent = totalLeft.toLocaleString();
-        }
-
-        // Toggle collapse on Zone Tracker
-        let zoneTrackerCollapsed = false;
-        document.getElementById('btn-toggle-zones').addEventListener('click', () => {
-            zoneTrackerCollapsed = !zoneTrackerCollapsed;
-            zoneTrackerBodyEl.classList.toggle('hidden', zoneTrackerCollapsed);
-            document.getElementById('zone-chevron').textContent = zoneTrackerCollapsed ? '▶' : '▼';
-        });
-
-        function updateHUD(count) {
-            const displayOnes = totalOnesCollected + 1;
-            hudCountEl.textContent = displayOnes.toLocaleString();
-            hudBadgeEl.textContent = count;
-            if (hudOnesFoundEl) {
-                hudOnesFoundEl.textContent = totalOnesCollected.toLocaleString();
-            }
-
-            const rem = count % 10;
-            const bgColor = count === 100 ? '#ef2323' : (rem === 0 ? '#ef2323' : NB_HEX_CSS[rem]);
-            hudBadgeEl.style.backgroundColor = bgColor;
-            hudBadgeEl.style.color = (rem === 3) ? '#422006' : '#ffffff';
-
-            for (let i = 1; i <= 100; i++) {
-                const cell = gridCells[i];
-                if (!cell) continue;
-                if (i <= count) {
-                    cell.classList.add('filled');
-                    if (count === 100 || i <= Math.floor(count / 10) * 10) {
-                        cell.style.backgroundColor = '#ef2323';
-                    } else {
-                        cell.style.backgroundColor = NB_HEX_CSS[i % 10];
-                    }
-                } else {
-                    cell.classList.remove('filled');
-                    cell.style.backgroundColor = '#ffffff';
-                }
-            }
-
-            if (totalOnesCollected === 0) {
-                equationPillEl.textContent = '1 = One! Find all 1,999 hiding Ones across the 3456×3458 world to celebrate!';
-            } else if (totalOnesCollected < TOTAL_HIDING_ONES) {
-                equationPillEl.textContent = `${displayOnes.toLocaleString()} Ones with You! (${(TOTAL_HIDING_ONES - totalOnesCollected).toLocaleString()} hiding Ones left!)`;
-            } else {
-                equationPillEl.textContent = `ALL 1,999 HIDING ONES FOUND! 🏆 (2,000 Total!)`;
-            }
-        }
-
-        function spawnFloatingPlusOne(worldPos, newCount, labelOverride = null) {
-            const vec = worldPos.clone();
-            vec.y += player.visualHeight + 0.8;
-            vec.project(camera);
-
-            const x = (vec.x * 0.5 + 0.5) * window.innerWidth;
-            const y = (-(vec.y * 0.5) + 0.5) * window.innerHeight;
-
+        function spawnFloatingText(text, colorHex = '#ff2e2e') {
             const el = document.createElement('div');
-            el.className = 'floating-plus text-xl sm:text-3xl';
-            el.style.left = `${Math.max(50, Math.min(window.innerWidth - 50, x))}px`;
-            el.style.top = `${Math.max(60, Math.min(window.innerHeight - 60, y))}px`;
-            el.textContent = labelOverride || (newCount % 10 === 0 ? `+1 = ${newCount}! ⭐` : `+1!`);
+            el.className = 'floating-plus text-2xl sm:text-4xl';
+            el.textContent = text;
+            el.style.color = colorHex;
+            el.style.left = `${45 + (Math.random() - 0.5) * 14}%`;
+            el.style.top = `${42 + (Math.random() - 0.5) * 8}%`;
             floatingEffectsEl.appendChild(el);
-            setTimeout(() => el.remove(), 950);
+            setTimeout(() => el.remove(), 980);
         }
 
-        // --- 9. CONTROLS (KEYBOARD, TOUCH JOYSTICK, CAMERA ORBIT & SCROLL ZOOM) ---
-        const keys = {};
-        let touchSprint = false;
+        function updateRunawaysHud() {
+            hudRunawaysCountEl.textContent = String(runawayOnes.length);
+        }
 
-        window.addEventListener('keydown', (e) => {
-            keys[e.code] = true;
-            if (e.code === 'Space') {
-                e.preventDefault();
-                player.jump();
-            } else if (e.code === 'KeyH') {
-                triggerGigglePulse();
+        function updateHud() {
+            hudCountEl.textContent = String(state.count);
+            hudOnesFoundEl.textContent = String(state.onesFound);
+            updateRunawaysHud();
+
+            hudBadgeEl.textContent = String(state.count);
+            const rem = state.count % 10;
+            const badgeColor = state.count === 100 ? '#ef2323' : (rem === 0 ? '#ef2323' : NB_HEX_CSS[rem]);
+            hudBadgeEl.style.backgroundColor = badgeColor;
+            hudBadgeEl.style.color = (state.count === 3 || rem === 3) ? '#0f172a' : '#ffffff';
+
+            const curZone = getZoneAt(player.x, player.z);
+            hudZoneBadgeEl.textContent = `${curZone.icon} ${curZone.name}`;
+
+            const filledCount = Math.min(100, state.count);
+            for (let i = 0; i < 100; i++) {
+                if (i < filledCount) {
+                    hundredCells[i].classList.add('filled');
+                    hundredCells[i].style.backgroundColor = badgeColor;
+                } else {
+                    hundredCells[i].classList.remove('filled');
+                    hundredCells[i].style.backgroundColor = '#ffffff';
+                }
             }
-        });
-        window.addEventListener('keyup', (e) => {
-            keys[e.code] = false;
-        });
 
-        let cameraYaw = 0;
-        let cameraPitch = 0.42;
-        let cameraZoomOffset = 0;
-        let isDraggingCamera = false;
+            const remainingTotal = Math.max(0, TOTAL_ONES - state.onesFound);
+            zonesRemainingTotalEl.textContent = String(remainingTotal);
+
+            zoneTrackerBodyEl.innerHTML = '';
+            ZONES.forEach(zDef => {
+                const leftInZone = hidingOnes.filter(o => o.zoneId === zDef.id && !o.collected).length;
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-2 font-bold text-slate-700';
+                row.innerHTML = `<span>${zDef.icon} ${zDef.name.split(' ')[0]}</span><span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800">${leftInZone}</span>`;
+                zoneTrackerBodyEl.appendChild(row);
+            });
+        }
+
+        function updateJumpDots() {
+            const left = Math.max(0, player.maxJumps - player.jumpsUsed);
+            jumpDotsEl.textContent = '●'.repeat(left) + '○'.repeat(player.maxJumps - left);
+        }
+
+        // --- 7. BUMP PENALTY (-3), LESS-THAN-3 STAY RULE & RUNAWAY ONES ---
+        function handleObstacleBump(obs) {
+            if (state.bumpCooldown > 0 || !state.started) return;
+            state.bumpCooldown = 1.05;
+            sfx.playBump();
+
+            // Push player gently away from obstacle
+            const dx = player.x - obs.x;
+            const dz = player.z - obs.z;
+            const dist = Math.max(0.01, Math.hypot(dx, dz));
+            const nx = dx / dist;
+            const nz = dz / dist;
+            const clamped = clampToWorld(player.x + nx * 14, player.z + nz * 14, 26);
+            player.x = clamped.x;
+            player.z = clamped.z;
+            player.vx = nx * 18;
+            player.vz = nz * 18;
+
+            // Rule: If you are less than 3, you stay! Otherwise lose 3.
+            if (state.count < 3) {
+                spawnFloatingText('Stay! (< 3)', '#0284c7');
+                equationPillEl.textContent = `Bumped! You are ${state.count} (less than 3) — you stay!`;
+            } else {
+                const prev = state.count;
+                state.count = Math.max(1, state.count - 3);
+                const lost = prev - state.count;
+                rebuildPlayerMesh();
+                spawnFloatingText(`-${lost}! Runaway!`, '#dc2626');
+                equationPillEl.textContent = `${prev} - ${lost} = ${state.count}! Watch out — remaining Ones run away!`;
+            }
+
+            // Remaining Ones get spooked and run away (spawn runaway Ones to catch!)
+            const remainingHiding = Math.max(0, TOTAL_ONES - state.onesFound);
+            if (remainingHiding > 0) {
+                const toSpawn = Math.min(8, remainingHiding, Math.max(2, state.count));
+                spawnRunawayOnes(toSpawn);
+            }
+
+            updateHud();
+        }
+
+        function updateRunawayOnes(dt) {
+            for (let i = runawayOnes.length - 1; i >= 0; i--) {
+                const r = runawayOnes[i];
+                r.phase += dt * 10;
+
+                const dxP = r.x - player.x;
+                const dzP = r.z - player.z;
+                const distP = Math.hypot(dxP, dzP);
+
+                // Catch runaway One when close
+                if (distP < 5.5) {
+                    runawayGroup.remove(r.mesh);
+                    runawayOnes.splice(i, 1);
+                    state.count += 1;
+                    state.onesFound += 1;
+                    rebuildPlayerMesh();
+                    sfx.playCollect(state.count);
+                    spawnFloatingText('Caught +1!', '#16a34a');
+                    equationPillEl.textContent = `Caught a runaway One! Now ${state.count}!`;
+                    updateHud();
+                    continue;
+                }
+
+                // Run away fast when player approaches, otherwise scurry around
+                if (distP < 120 && distP > 0.01) {
+                    r.fleeTimer = 1.6;
+                    const fleeSpeed = 52;
+                    r.vx = (dxP / distP) * fleeSpeed;
+                    r.vz = (dzP / distP) * fleeSpeed;
+                } else if (r.fleeTimer > 0) {
+                    r.fleeTimer -= dt;
+                } else {
+                    // Gentle zig-zag scurry
+                    const turn = Math.sin(r.phase * 0.4) * 1.4 * dt;
+                    const cos = Math.cos(turn);
+                    const sin = Math.sin(turn);
+                    const nvx = r.vx * cos - r.vz * sin;
+                    const nvz = r.vx * sin + r.vz * cos;
+                    const spd = 24;
+                    const len = Math.max(0.01, Math.hypot(nvx, nvz));
+                    r.vx = (nvx / len) * spd;
+                    r.vz = (nvz / len) * spd;
+                }
+
+                const next = clampToWorld(r.x + r.vx * dt, r.z + r.vz * dt, 30);
+                if (next.x !== r.x + r.vx * dt) r.vx *= -1;
+                if (next.z !== r.z + r.vz * dt) r.vz *= -1;
+                r.x = next.x;
+                r.z = next.z;
+
+                r.mesh.position.set(r.x, 1.4 + Math.abs(Math.sin(r.phase)) * 1.2, r.z);
+                r.mesh.rotation.y += dt * 4;
+            }
+            updateRunawaysHud();
+        }
+
+        // --- 8. WORLD MAP RENDERER (PRESS M) ---
+        function toggleWorldMap(forceState = null) {
+            if (!state.started && forceState === true) return;
+            const nextOpen = typeof forceState === 'boolean' ? forceState : !state.mapOpen;
+            state.mapOpen = nextOpen;
+            mapModalEl.classList.toggle('hidden', !state.mapOpen);
+            if (state.mapOpen) {
+                renderWorldMap();
+            }
+        }
+
+        function worldToMap(wx, wz) {
+            const mx = ((wx + HALF_W) / WORLD_W) * mapCanvas.width;
+            const my = ((wz + HALF_D) / WORLD_D) * mapCanvas.height;
+            return { x: mx, y: my };
+        }
+
+        function renderWorldMap() {
+            const w = mapCanvas.width;
+            const h = mapCanvas.height;
+            mapCtx.clearRect(0, 0, w, h);
+
+            // Draw 6 zones
+            ZONES.forEach(zDef => {
+                const topLeft = worldToMap(zDef.xMin, zDef.zMin);
+                const botRight = worldToMap(zDef.xMax, zDef.zMax);
+                mapCtx.fillStyle = zDef.mapColor;
+                mapCtx.fillRect(topLeft.x, topLeft.y, botRight.x - topLeft.x, botRight.y - topLeft.y);
+
+                mapCtx.strokeStyle = 'rgba(15, 23, 42, 0.25)';
+                mapCtx.lineWidth = 2;
+                mapCtx.strokeRect(topLeft.x, topLeft.y, botRight.x - topLeft.x, botRight.y - topLeft.y);
+
+                mapCtx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+                mapCtx.font = 'bold 20px "Fredoka", sans-serif';
+                mapCtx.textAlign = 'center';
+                mapCtx.fillText(`${zDef.icon} ${zDef.name}`, (topLeft.x + botRight.x) / 2, topLeft.y + 30);
+            });
+
+            // Draw bump obstacles
+            mapCtx.fillStyle = 'rgba(51, 65, 85, 0.65)';
+            obstacles.forEach(obs => {
+                const p = worldToMap(obs.x, obs.z);
+                const r = Math.max(2.5, (obs.radius / WORLD_W) * w);
+                mapCtx.beginPath();
+                mapCtx.arc(p.x, p.y, r, 0, Math.PI * 2);
+                mapCtx.fill();
+            });
+
+            // Draw remaining hiding Ones
+            mapCtx.fillStyle = '#ef4444';
+            hidingOnes.forEach(o => {
+                if (o.collected) return;
+                const p = worldToMap(o.x, o.z);
+                mapCtx.fillRect(p.x - 1.5, p.y - 1.5, 3, 3);
+            });
+
+            // Draw runaway Ones
+            mapCtx.fillStyle = '#f59e0b';
+            mapCtx.strokeStyle = '#78350f';
+            mapCtx.lineWidth = 1.5;
+            runawayOnes.forEach(r => {
+                const p = worldToMap(r.x, r.z);
+                mapCtx.beginPath();
+                mapCtx.arc(p.x, p.y, 5.5, 0, Math.PI * 2);
+                mapCtx.fill();
+                mapCtx.stroke();
+            });
+
+            // Draw player marker + direction
+            const pp = worldToMap(player.x, player.z);
+            mapCtx.save();
+            mapCtx.translate(pp.x, pp.y);
+            mapCtx.rotate(-player.yaw);
+
+            mapCtx.fillStyle = '#dc2626';
+            mapCtx.strokeStyle = '#ffffff';
+            mapCtx.lineWidth = 3;
+            mapCtx.beginPath();
+            mapCtx.arc(0, 0, 9, 0, Math.PI * 2);
+            mapCtx.fill();
+            mapCtx.stroke();
+
+            mapCtx.fillStyle = '#ffffff';
+            mapCtx.beginPath();
+            mapCtx.moveTo(0, -14);
+            mapCtx.lineTo(-6, -4);
+            mapCtx.lineTo(6, -4);
+            mapCtx.closePath();
+            mapCtx.fill();
+            mapCtx.restore();
+        }
+
+        // --- 9. CONTROLS (KEYBOARD, JOYSTICK, BUTTONS, CAMERA) ---
+        const keys = {};
+        let sprintHeld = false;
+        let camYaw = 0;
+        let camPitch = 0.42;
+        let camDist = 24;
+        let isDraggingCam = false;
         let lastPointerX = 0;
         let lastPointerY = 0;
 
-        canvas.addEventListener('pointerdown', (e) => {
-            isDraggingCamera = true;
+        function triggerJump() {
+            if (!state.started || state.mapOpen) return;
+            if (player.jumpsUsed < player.maxJumps) {
+                player.jumpsUsed += 1;
+                player.onGround = false;
+                player.vy = player.jumpsUsed === 3 ? 28 : 21;
+                sfx.playJump(player.jumpsUsed);
+                updateJumpDots();
+            }
+        }
+
+        function triggerGigglePulse() {
+            if (!state.started || state.mapOpen) return;
+            let nearest = null;
+            let minDist = Infinity;
+            hidingOnes.forEach(o => {
+                if (o.collected) return;
+                const d = Math.hypot(o.x - player.x, o.z - player.z);
+                if (d < minDist) {
+                    minDist = d;
+                    nearest = o;
+                }
+            });
+            runawayOnes.forEach(r => {
+                const d = Math.hypot(r.x - player.x, r.z - player.z);
+                if (d < minDist) {
+                    minDist = d;
+                    nearest = r;
+                }
+            });
+
+            pulsePillEl.classList.remove('hidden');
+            state.pulseTimer = 3.2;
+            if (!nearest) {
+                pulsePillEl.textContent = '📡 All Ones found!';
+                sfx.playPulse(3);
+                return;
+            }
+            const heat = minDist < 120 ? 3 : (minDist < 420 ? 2 : 1);
+            const heatLabel = heat === 3 ? '🔥 Hot!' : (heat === 2 ? '🌤️ Warm' : '❄️ Cool');
+            pulsePillEl.textContent = `📡 Nearest One: ${Math.round(minDist)}m away (${heatLabel})`;
+            sfx.playPulse(heat);
+        }
+
+        window.addEventListener('keydown', e => {
+            const code = e.code;
+            keys[code] = true;
+
+            if (code === 'KeyM') {
+                e.preventDefault();
+                toggleWorldMap();
+                return;
+            }
+            if (code === 'Escape' && state.mapOpen) {
+                toggleWorldMap(false);
+                return;
+            }
+            if (!state.started || state.mapOpen) return;
+
+            if (code === 'Space') {
+                e.preventDefault();
+                triggerJump();
+            } else if (code === 'KeyH') {
+                triggerGigglePulse();
+            }
+        });
+
+        window.addEventListener('keyup', e => {
+            keys[e.code] = false;
+        });
+
+        // Camera drag & wheel
+        canvas.addEventListener('pointerdown', e => {
+            if (e.target.closest('#joystick-zone')) return;
+            isDraggingCam = true;
             lastPointerX = e.clientX;
             lastPointerY = e.clientY;
         });
-        window.addEventListener('pointermove', (e) => {
-            if (!isDraggingCamera) return;
+
+        window.addEventListener('pointermove', e => {
+            if (!isDraggingCam) return;
             const dx = e.clientX - lastPointerX;
             const dy = e.clientY - lastPointerY;
             lastPointerX = e.clientX;
             lastPointerY = e.clientY;
-
-            cameraYaw -= dx * 0.0065;
-            cameraPitch = Math.max(0.14, Math.min(1.12, cameraPitch + dy * 0.005));
+            camYaw -= dx * 0.006;
+            camPitch = Math.max(0.15, Math.min(1.15, camPitch + dy * 0.005));
         });
+
         window.addEventListener('pointerup', () => {
-            isDraggingCamera = false;
+            isDraggingCam = false;
         });
 
-        // Mouse wheel zoom so players can inspect tight corners or survey the whole zone
-        canvas.addEventListener('wheel', (e) => {
+        canvas.addEventListener('wheel', e => {
             e.preventDefault();
-            cameraZoomOffset = Math.max(-5, Math.min(22, cameraZoomOffset + e.deltaY * 0.015));
+            camDist = Math.max(10, Math.min(85, camDist + e.deltaY * 0.025));
         }, { passive: false });
 
-        // Virtual Touch Joystick
+        // Joystick
         const joystickZone = document.getElementById('joystick-zone');
         const joystickKnob = document.getElementById('joystick-knob');
-        let joyVector = { x: 0, y: 0 };
         let joyActive = false;
+        let joyVec = { x: 0, y: 0 };
 
-        function handleJoystickMove(clientX, clientY) {
+        function updateJoystick(clientX, clientY) {
             const rect = joystickZone.getBoundingClientRect();
-            const centerX = rect.left + rect.width / 2;
-            const centerY = rect.top + rect.height / 2;
-            const maxRadius = rect.width * 0.36;
-
-            let dx = clientX - centerX;
-            let dy = clientY - centerY;
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const maxR = rect.width * 0.36;
+            let dx = clientX - cx;
+            let dy = clientY - cy;
             const dist = Math.hypot(dx, dy);
-            if (dist > maxRadius) {
-                dx = (dx / dist) * maxRadius;
-                dy = (dy / dist) * maxRadius;
+            if (dist > maxR) {
+                dx = (dx / dist) * maxR;
+                dy = (dy / dist) * maxR;
             }
             joystickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-            joyVector.x = dx / maxRadius;
-            joyVector.y = dy / maxRadius;
+            joyVec.x = dx / maxR;
+            joyVec.y = dy / maxR;
         }
 
-        joystickZone.addEventListener('pointerdown', (e) => {
+        joystickZone.addEventListener('pointerdown', e => {
             e.stopPropagation();
             joyActive = true;
             joystickZone.setPointerCapture(e.pointerId);
-            handleJoystickMove(e.clientX, e.clientY);
+            updateJoystick(e.clientX, e.clientY);
         });
-        joystickZone.addEventListener('pointermove', (e) => {
+
+        joystickZone.addEventListener('pointermove', e => {
             if (!joyActive) return;
-            e.stopPropagation();
-            handleJoystickMove(e.clientX, e.clientY);
+            updateJoystick(e.clientX, e.clientY);
         });
-        joystickZone.addEventListener('pointerup', () => {
+
+        function resetJoystick() {
             joyActive = false;
-            joyVector = { x: 0, y: 0 };
+            joyVec.x = 0;
+            joyVec.y = 0;
             joystickKnob.style.transform = 'translate(0px, 0px)';
-        });
-
-        document.getElementById('btn-jump').addEventListener('click', () => player.jump());
-
-        const jumpDotsEl = document.getElementById('jump-dots');
-        function updateJumpDots(jumpsUsed) {
-            if (!jumpDotsEl) return;
-            const remaining = Math.max(0, 3 - jumpsUsed);
-            jumpDotsEl.textContent = '●'.repeat(remaining) + '○'.repeat(jumpsUsed);
         }
 
+        joystickZone.addEventListener('pointerup', resetJoystick);
+        joystickZone.addEventListener('pointercancel', resetJoystick);
+
+        // UI Buttons
+        document.getElementById('btn-jump').addEventListener('click', triggerJump);
         const btnSprint = document.getElementById('btn-sprint');
-        btnSprint.addEventListener('pointerdown', (e) => { e.stopPropagation(); touchSprint = true; });
-        btnSprint.addEventListener('pointerup', () => { touchSprint = false; });
-        btnSprint.addEventListener('pointerleave', () => { touchSprint = false; });
+        btnSprint.addEventListener('pointerdown', () => { sprintHeld = true; });
+        window.addEventListener('pointerup', () => { sprintHeld = false; });
 
-        // Balanced Hot/Cold Giggle Pulse Radar (extra-stealthy for 1,999 hunt)
-        const btnHint = document.getElementById('btn-hint');
-        const radarBtnLabel = document.getElementById('radar-btn-label');
+        document.getElementById('btn-map').addEventListener('click', () => toggleWorldMap());
+        document.getElementById('btn-close-map').addEventListener('click', () => toggleWorldMap(false));
+        document.getElementById('btn-hint').addEventListener('click', triggerGigglePulse);
 
-        function triggerGigglePulse() {
-            if (pulseCooldown > 0) return;
-
-            let nearestDist = Infinity;
-            let nearestOne = null;
-            for (let h of hidingOnes) {
-                if (!h.collected) {
-                    const d = Math.hypot(h.baseX - player.pos.x, h.baseZ - player.pos.z) + Math.abs(h.baseY - player.pos.y) * 2.0;
-                    if (d < nearestDist) {
-                        nearestDist = d;
-                        nearestOne = h;
-                    }
-                }
-            }
-
-            if (!nearestOne) return;
-
-            pulseCooldown = 28.0;
-            pulseSparkleTimer = 1.0;
-
-            let heatLevel = 0;
-            let msg = '';
-            let pillColor = 'bg-sky-600/95 border-sky-300';
-
-            if (nearestDist < 4) {
-                heatLevel = 3;
-                msg = `🔥 SCORCHING HOT! Someone is right inside nearby cover!`;
-                pillColor = 'bg-red-600/95 border-yellow-300';
-            } else if (nearestDist < 12) {
-                heatLevel = 2;
-                msg = `♨️ WARM! Barely a whisper nearby...`;
-                pillColor = 'bg-orange-500/95 border-amber-200';
-            } else if (nearestDist < 32) {
-                heatLevel = 1;
-                msg = `🌤️ COOL! Very quiet out here...`;
-                pillColor = 'bg-amber-500/95 border-amber-200';
-            } else {
-                heatLevel = 0;
-                msg = `❄️ FREEZING! Vast empty space around you...`;
-                pillColor = 'bg-sky-700/95 border-sky-300';
-            }
-
-            sfx.playPulse(heatLevel);
-            pulsePillEl.className = `${pillColor} border-2 text-white font-bold text-xs sm:text-sm px-3.5 py-1 rounded-2xl shadow-md`;
-            pulsePillEl.textContent = msg;
-            pulsePillEl.classList.remove('hidden');
-        }
-
-        btnHint.addEventListener('click', triggerGigglePulse);
-
-        document.getElementById('btn-sound').addEventListener('click', (e) => {
+        const btnSound = document.getElementById('btn-sound');
+        btnSound.addEventListener('click', () => {
             const muted = sfx.toggleMute();
-            e.currentTarget.textContent = muted ? '🔇' : '🔊';
+            btnSound.textContent = muted ? '🔇' : '🔊';
         });
 
-        function restartGame() {
-            victoryModalEl.classList.add('hidden');
-            pulsePillEl.classList.add('hidden');
-            totalOnesCollected = 0;
-            hasCelebrated1999 = false;
-            player.pos.set(0, 0, 8);
-            player.vel.set(0, 0, 0);
-            player.rotationY = 0;
-            player.rebuildMesh(1);
-            spawnAll1999HidingOnes();
-            updateHUD(1);
-            pulseCooldown = 0;
-            pulseSparkleTimer = 0;
+        const btnToggleZones = document.getElementById('btn-toggle-zones');
+        const zoneTrackerBody = document.getElementById('zone-tracker-body');
+        const zoneChevron = document.getElementById('zone-chevron');
+        btnToggleZones.addEventListener('click', () => {
+            const hidden = zoneTrackerBody.classList.toggle('hidden');
+            zoneChevron.textContent = hidden ? '▶' : '▼';
+        });
+
+        function resetGame(showStart = false) {
+            state.count = 1;
+            state.onesFound = 0;
+            state.celebrating = false;
+            state.bumpCooldown = 0;
+            player.x = 0;
+            player.y = 0;
+            player.z = 0;
+            player.vx = 0;
+            player.vy = 0;
+            player.vz = 0;
+            player.yaw = 0;
+            player.jumpsUsed = 0;
+            player.onGround = true;
+
+            clearRunawayOnes();
+            spawnAllHidingOnes();
+            rebuildPlayerMesh();
+            updateJumpDots();
+            updateHud();
+            equationPillEl.textContent = '1 = One! Bump into obstacles = lose 3 (or stay if under 3) & Ones run away!';
+            document.getElementById('victory-modal').classList.add('hidden');
+            if (showStart) {
+                state.started = false;
+                document.getElementById('start-modal').classList.remove('hidden');
+            }
         }
-
-        document.getElementById('btn-reset').addEventListener('click', restartGame);
-        document.getElementById('btn-play-again').addEventListener('click', restartGame);
-        document.getElementById('btn-keep-exploring').addEventListener('click', () => {
-            victoryModalEl.classList.add('hidden');
-            spawn100Fireworks(player.pos);
-        });
 
         document.getElementById('btn-start').addEventListener('click', () => {
             sfx.init();
-            sfx.playCollect(1);
+            state.started = true;
             document.getElementById('start-modal').classList.add('hidden');
+            updateHud();
         });
 
-        // --- 10. INITIALIZE & MAIN ANIMATION LOOP ---
-        initHundredGrid();
-        const player = new PlayerNumberblock();
-        spawnAll1999HidingOnes();
-        updateHUD(1);
-
-        let lastTime = performance.now();
-        let fireworkTimer = 0;
-        let currentZoneId = '';
-
-        function animate(now) {
-            requestAnimationFrame(animate);
-            const dt = Math.min((now - lastTime) / 1000, 0.05);
-            lastTime = now;
-            const time = now / 1000;
-
-            // Camera rotation via Q/E keys as well as mouse drag
-            if (keys['KeyQ']) cameraYaw += 1.8 * dt;
-            if (keys['KeyE']) cameraYaw -= 1.8 * dt;
-
-            // Movement Input
-            let inputX = joyVector.x;
-            let inputZ = joyVector.y;
-            if (keys['KeyW'] || keys['ArrowUp']) inputZ -= 1;
-            if (keys['KeyS'] || keys['ArrowDown']) inputZ += 1;
-            if (keys['KeyA'] || keys['ArrowLeft']) inputX -= 1;
-            if (keys['KeyD'] || keys['ArrowRight']) inputX += 1;
-
-            const isSprinting = Boolean(keys['ShiftLeft'] || keys['ShiftRight'] || touchSprint);
-
-            const moveDir = new THREE.Vector3();
-            if (inputX !== 0 || inputZ !== 0) {
-                const forward = new THREE.Vector3(-Math.sin(cameraYaw), 0, -Math.cos(cameraYaw));
-                const right = new THREE.Vector3(Math.cos(cameraYaw), 0, -Math.sin(cameraYaw));
-                moveDir.addScaledVector(forward, -inputZ);
-                moveDir.addScaledVector(right, inputX);
-                if (moveDir.lengthSq() > 1) moveDir.normalize();
-            }
-
-            player.update(dt, moveDir, isSprinting, time);
-
-            // Update Current Zone Indicator Badge
-            const activeZone = getZoneAt(player.pos.x, player.pos.z);
-            if (activeZone.id !== currentZoneId) {
-                currentZoneId = activeZone.id;
-                hudZoneBadgeEl.textContent = `${activeZone.icon} ${activeZone.name}`;
-            }
-
-            // Update Radar Cooldowns
-            if (pulseCooldown > 0) {
-                pulseCooldown = Math.max(0, pulseCooldown - dt);
-                btnHint.disabled = pulseCooldown > 0;
-                radarBtnLabel.textContent = pulseCooldown > 0 ? `Radar (${pulseCooldown.toFixed(1)}s)` : 'Giggle Pulse';
-            }
-            if (pulseSparkleTimer > 0) {
-                pulseSparkleTimer = Math.max(0, pulseSparkleTimer - dt);
-            }
-            if (giggleSoundCooldown > 0) {
-                giggleSoundCooldown = Math.max(0, giggleSoundCooldown - dt);
-            }
-            // Spatial Hash Query around player (extreme stealth hide & seek radius!)
-            const collectRadius = Math.max(0.75, Math.min(1.25, player.visualWidth * 0.2 + 0.45));
-            const pCellX = Math.floor(player.pos.x / SPATIAL_CELL_SIZE);
-            const pCellZ = Math.floor(player.pos.z / SPATIAL_CELL_SIZE);
-            const searchRangeCells = 2;
-            let matricesUpdated = false;
-
-            for (let cx = pCellX - searchRangeCells; cx <= pCellX + searchRangeCells; cx++) {
-                for (let cz = pCellZ - searchRangeCells; cz <= pCellZ + searchRangeCells; cz++) {
-                    const bucket = spatialBuckets.get(`${cx},${cz}`);
-                    if (!bucket) continue;
-
-                    for (let b = 0; b < bucket.length; b++) {
-                        const h = bucket[b];
-                        if (h.collected) continue;
-
-                        const dx = player.pos.x - h.baseX;
-                        const dy = player.pos.y - h.baseY;
-                        const dz = player.pos.z - h.baseZ;
-                        const horizDist = Math.hypot(dx, dz);
-                        const fullDist = Math.hypot(horizDist, dy);
-
-                        // Ones stay completely frozen, silent, and hide their Numberling until you practically bump into them!
-                        const isSpotted = fullDist < 1.85;
-                        const showNumberling = fullDist < 1.35;
-                        const showSparkle = pulseSparkleTimer > 0 && fullDist < 6;
-
-                        if (isSpotted || showSparkle) {
-                            const hopY = isSpotted
-                                ? h.baseY + Math.abs(Math.sin(time * 7 + h.phase)) * 0.08
-                                : h.baseY;
-                            const rotY = isSpotted ? Math.atan2(dx, dz) : h.baseRotY;
-
-                            updateSingleOneMatrices(h.idx, h.baseX, hopY, h.baseZ, rotY, showNumberling, showSparkle, time);
-                            matricesUpdated = true;
-
-                            if (fullDist < 1.65 && giggleSoundCooldown <= 0) {
-                                giggleSoundCooldown = 18.0;
-                                sfx.playGiggle();
-                            }
-                        }
-
-                        // Collection Check!
-                        if (horizDist < collectRadius && Math.abs(dy) < 1.4) {
-                            h.collected = true;
-                            hideOneInstance(h.idx);
-                            matricesUpdated = true;
-
-                            totalOnesCollected++;
-                            h.zone.found++;
-                            renderZoneTracker();
-
-                            const nextCount = Math.min(100, player.count + 1);
-                            if (player.count < 100) {
-                                player.rebuildMesh(nextCount);
-                            } else {
-                                player.bounceAnim = 0.7;
-                            }
-                            updateHUD(nextCount);
-                            sfx.playCollect(player.count < 100 ? nextCount : ((totalOnesCollected % 10) + 1));
-                            spawnCollectParticles(new THREE.Vector3(h.baseX, h.baseY, h.baseZ), 0xef2323, totalOnesCollected === TOTAL_HIDING_ONES ? 60 : 14);
-
-                            if (h.zone.found === h.zone.total) {
-                                sfx.playZoneClear();
-                                spawnFloatingPlusOne(player.pos, nextCount, `${h.zone.icon} ${h.zone.name} 100% Cleared!`);
-                            } else {
-                                spawnFloatingPlusOne(player.pos, nextCount);
-                            }
-
-                            // Celebrate ONLY when all 1,999 hiding Ones have been found!
-                            if (totalOnesCollected >= TOTAL_HIDING_ONES && !hasCelebrated1999) {
-                                hasCelebrated1999 = true;
-                                sfx.playHundredFanfare();
-                                spawn100Fireworks(player.pos);
-                                setTimeout(() => {
-                                    victoryModalEl.classList.remove('hidden');
-                                }, 900);
-                            }
-                        }
-                    }
-                }
-            }
-
-            if (matricesUpdated) {
-                markOneInstancesDirty();
-            }
-
-            // Ongoing fireworks only after all 1,999 Ones are found
-            if (totalOnesCollected >= TOTAL_HIDING_ONES) {
-                fireworkTimer += dt;
-                if (fireworkTimer > 1.8) {
-                    fireworkTimer = 0;
-                    spawn100Fireworks(player.pos);
-                }
-            }
-
-            // Shimmer waterfall curtains
-            waterfallStrips.forEach((wf, idx) => {
-                wf.material.opacity = 0.62 + Math.sin(time * 7 + idx) * 0.1;
-            });
-
-            // Particles & Clouds
-            for (let i = particles.length - 1; i >= 0; i--) {
-                const p = particles[i];
-                p.life -= dt;
-                if (p.life <= 0) {
-                    scene.remove(p.mesh);
-                    particles.splice(i, 1);
-                    continue;
-                }
-                p.vel.y -= 18 * dt;
-                p.mesh.position.addScaledVector(p.vel, dt);
-                p.mesh.rotation.x += 6 * dt;
-                p.mesh.rotation.y += 6 * dt;
-                p.mesh.scale.setScalar(Math.min(1, p.life * 1.5));
-            }
-
-            clouds.forEach(c => {
-                c.mesh.position.x += c.speed * dt;
-                if (c.mesh.position.x > WORLD_HALF_X + 30) c.mesh.position.x = -WORLD_HALF_X - 30;
-            });
-
-            // Adaptive Third-Person Camera with Scroll Zoom
-            const sizeFactor = Math.max(player.visualHeight, player.visualWidth);
-            const camDist = Math.max(6.5, 11.5 + sizeFactor * 1.15 + cameraZoomOffset);
-            const targetLookY = player.pos.y + player.visualHeight * 0.48 + 0.6;
-
-            const desiredCamX = player.pos.x + Math.sin(cameraYaw) * Math.cos(cameraPitch) * camDist;
-            const desiredCamY = targetLookY + Math.sin(cameraPitch) * camDist;
-            const desiredCamZ = player.pos.z + Math.cos(cameraYaw) * Math.cos(cameraPitch) * camDist;
-
-            camera.position.lerp(new THREE.Vector3(desiredCamX, Math.max(1.8, desiredCamY), desiredCamZ), 1 - Math.pow(0.002, dt));
-            camera.lookAt(player.pos.x, targetLookY, player.pos.z);
-
-            renderer.render(scene, camera);
-        }
+        document.getElementById('btn-reset').addEventListener('click', () => resetGame(false));
+        document.getElementById('btn-play-again').addEventListener('click', () => resetGame(false));
+        document.getElementById('btn-keep-exploring').addEventListener('click', () => {
+            document.getElementById('victory-modal').classList.add('hidden');
+        });
 
         window.addEventListener('resize', () => {
             camera.aspect = window.innerWidth / window.innerHeight;
@@ -3076,9 +1509,154 @@
             renderer.setSize(window.innerWidth, window.innerHeight);
         });
 
-        window.onload = function () {
+        // --- 10. MAIN LOOP ---
+        populateWorldDecorAndObstacles();
+        spawnAllHidingOnes();
+        updateHud();
+        updateJumpDots();
+
+        let lastTime = performance.now();
+        function animate(now) {
             requestAnimationFrame(animate);
-        };
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            if (keys['KeyQ']) camYaw += 1.6 * dt;
+            if (keys['KeyE']) camYaw -= 1.6 * dt;
+
+            if (state.started && !state.mapOpen) {
+                if (state.bumpCooldown > 0) state.bumpCooldown = Math.max(0, state.bumpCooldown - dt);
+                if (state.pulseTimer > 0) {
+                    state.pulseTimer -= dt;
+                    if (state.pulseTimer <= 0) pulsePillEl.classList.add('hidden');
+                }
+
+                let moveForward = 0;
+                let moveRight = 0;
+                if (keys['KeyW'] || keys['ArrowUp']) moveForward += 1;
+                if (keys['KeyS'] || keys['ArrowDown']) moveForward -= 1;
+                if (keys['KeyD'] || keys['ArrowRight']) moveRight += 1;
+                if (keys['KeyA'] || keys['ArrowLeft']) moveRight -= 1;
+
+                if (Math.hypot(joyVec.x, joyVec.y) > 0.08) {
+                    moveRight += joyVec.x;
+                    moveForward -= joyVec.y;
+                }
+
+                const sprinting = sprintHeld || keys['ShiftLeft'] || keys['ShiftRight'];
+                const speed = sprinting ? 64 : 38;
+
+                const forwardX = -Math.sin(camYaw);
+                const forwardZ = -Math.cos(camYaw);
+                const rightX = Math.cos(camYaw);
+                const rightZ = -Math.sin(camYaw);
+
+                let wishX = forwardX * moveForward + rightX * moveRight;
+                let wishZ = forwardZ * moveForward + rightZ * moveRight;
+                const wishLen = Math.hypot(wishX, wishZ);
+                if (wishLen > 0) {
+                    wishX /= wishLen;
+                    wishZ /= wishLen;
+                    player.vx = wishX * speed;
+                    player.vz = wishZ * speed;
+                    const targetYaw = Math.atan2(wishX, wishZ);
+                    player.yaw = targetYaw;
+
+                    if (player.onGround) {
+                        player.stepAccum += speed * dt;
+                        if (player.stepAccum > 14) {
+                            player.stepAccum = 0;
+                            sfx.playFootstep(sprinting);
+                        }
+                    }
+                } else {
+                    player.vx *= Math.pow(0.001, dt);
+                    player.vz *= Math.pow(0.001, dt);
+                }
+
+                // Gravity & jump
+                player.vy -= 58 * dt;
+                player.y += player.vy * dt;
+                if (player.y <= 0) {
+                    player.y = 0;
+                    player.vy = 0;
+                    if (!player.onGround) {
+                        player.onGround = true;
+                        player.jumpsUsed = 0;
+                        updateJumpDots();
+                    }
+                }
+
+                const nextPos = clampToWorld(player.x + player.vx * dt, player.z + player.vz * dt, 24);
+                player.x = nextPos.x;
+                player.z = nextPos.z;
+
+                // Check obstacle collisions (-3 penalty or stay if < 3)
+                const playerRadius = 1.6;
+                for (let i = 0; i < obstacles.length; i++) {
+                    const obs = obstacles[i];
+                    const d = Math.hypot(player.x - obs.x, player.z - obs.z);
+                    if (d < playerRadius + obs.radius) {
+                        handleObstacleBump(obs);
+                        break;
+                    }
+                }
+
+                // Collect hiding Ones
+                for (let i = 0; i < hidingOnes.length; i++) {
+                    const o = hidingOnes[i];
+                    if (o.collected) continue;
+                    o.phase += dt * 4;
+                    o.mesh.position.y = 1.2 + Math.sin(o.phase) * 0.35;
+                    o.mesh.rotation.y += dt * 1.5;
+
+                    if (Math.hypot(player.x - o.x, player.z - o.z) < 4.5 && player.y < 6) {
+                        o.collected = true;
+                        hidingGroup.remove(o.mesh);
+                        state.count += 1;
+                        state.onesFound += 1;
+                        rebuildPlayerMesh();
+                        sfx.playCollect(state.count);
+                        spawnFloatingText('+1!', '#ef2323');
+                        equationPillEl.textContent = `${state.count - 1} + 1 = ${state.count}!`;
+                        updateHud();
+
+                        if (state.onesFound >= TOTAL_ONES && !state.celebrating) {
+                            state.celebrating = true;
+                            sfx.playHundredFanfare();
+                            document.getElementById('victory-modal').classList.remove('hidden');
+                        }
+                    }
+                }
+
+                // Update runaway Ones
+                updateRunawayOnes(dt);
+
+                // Periodic zone badge sync
+                updateHud();
+            }
+
+            player.mesh.position.set(player.x, player.y, player.z);
+            player.mesh.rotation.y = player.yaw;
+
+            // Update camera
+            const horizDist = Math.cos(camPitch) * camDist;
+            const vertDist = Math.sin(camPitch) * camDist;
+            camera.position.set(
+                player.x + Math.sin(camYaw) * horizDist,
+                player.y + 3 + vertDist,
+                player.z + Math.cos(camYaw) * horizDist
+            );
+            camera.lookAt(player.x, player.y + 2.2, player.z);
+
+            if (state.mapOpen) {
+                renderWorldMap();
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        requestAnimationFrame(animate);
     </script>
 </body>
 </html>
